@@ -138,7 +138,36 @@ function extractChrome() {
     ?? findElement(home, /<div\b[^>]*id=["']mob["'][^>]*>/i, "div");
   const footer = findElement(home, /<footer\b[^>]*class=["'][^"']*\bfoot\b/i, "footer");
   if (!nav || !mob || !footer) throw new Error("Could not extract shared prototype chrome");
-  return { nav: nav.html, mob: mob.html, footer: footer.html };
+  return {
+    nav: nav.html,
+    mob: mob.html,
+    footer: footer.html.replaceAll('href="Bloom.html"', 'href="/admin"'),
+  };
+}
+
+function adaptPackageCheckout() {
+  const file = path.join(publicRoot, "bloom-packages.js");
+  let source = fs.readFileSync(file, "utf8");
+
+  const payDialogStart = source.indexOf("  function payDialog(");
+  const payDialogEnd = source.indexOf("  /* single service checkout */", payDialogStart);
+  if (payDialogStart < 0 || payDialogEnd < 0) throw new Error("Could not remove prototype card-payment dialog");
+  source = source.slice(0, payDialogStart) + source.slice(payDialogEnd);
+
+  const servicePayment = /      payDialog\(q\.total, s\.name, \(\) => \{[\s\S]*?\n      \}\);\n/;
+  if (!servicePayment.test(source)) throw new Error("Could not find service payment checkout call");
+  source = source.replace(servicePayment, `      const o = record('service', { adds:{ [id]:qty } }, who, q, 'later');\n      overlay(\`<div class="bd pb-done"><div class="ring"><i class="fa-solid fa-check"></i></div><h3 style="font-size:22px">Enquiry received</h3>\n        <p style="font-size:13.5px;color:var(--ink-3);margin-top:8px">\${esc(s.name)} × \${qty}. No payment has been taken; a tutor will contact you within one working day to schedule it.</p>\n        <div class="ref">\${o.ref}</div><div><button class="btn btn-p" data-x>Done</button></div></div>\`);\n`);
+
+  source = source.replace("pay:'deposit'", "pay:'later'");
+  source = source.replace(
+    'Continue to payment <i class="fa-solid fa-arrow-right"></i>',
+    'Send enquiry <i class="fa-solid fa-paper-plane"></i>',
+  );
+  const payOptionLines = /          \$\{po\('deposit'[^\n]*\n          \$\{po\('full'[^\n]*\n/;
+  if (!payOptionLines.test(source)) throw new Error("Could not remove card-payment package options");
+  source = source.replace(payOptionLines, "");
+
+  fs.writeFileSync(file, source);
 }
 
 function canonicalise(documentHtml, chrome) {
@@ -177,6 +206,7 @@ function main() {
 
   for (const file of [...cssFiles, ...jsFiles, ...rootAssets]) copyProto(file);
   for (const file of imageAssets) copyProto(path.posix.join("assets", file));
+  adaptPackageCheckout();
 
   console.log(`Generated ${pages.length} static public pages from prototype.`);
   console.log(`Shared chrome: ${path.relative(repoRoot, sharedRoot)}`);

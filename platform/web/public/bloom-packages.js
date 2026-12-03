@@ -105,38 +105,6 @@
   function closeOv(){ const o = $('pkOv'); if (o) o.remove(); }
   addEventListener('keydown', e => { if (e.key === 'Escape') closeOv(); });
 
-  function payDialog(amount, label, onPaid){
-    const test = (S.payMode || 'test') === 'test';
-    const ov = overlay(`
-      <div class="hd"><div class="pk-ic leaf"><i class="fa-solid fa-lock"></i></div><h3>Secure payment</h3><button class="x" data-x aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
-      <div class="bd">
-        <div class="pk-card"><div style="display:flex;justify-content:space-between"><span>Bloom IELTS Academy</span><i class="fa-brands fa-cc-visa" style="font-size:22px"></i></div>
-          <div class="num" id="pcNumV">•••• •••• •••• ••••</div><div style="display:flex;justify-content:space-between;font-size:11px;opacity:.8"><span id="pcNameV">CARDHOLDER</span><span id="pcExpV">MM/YY</span></div></div>
-        <div class="pb-form">
-          <div class="full"><label>Name on card</label><input id="pcName" autocomplete="cc-name"></div>
-          <div class="full"><label>Card number</label><input id="pcNum" inputmode="numeric" autocomplete="cc-number" placeholder="1234 5678 9012 3456" maxlength="19"></div>
-          <div><label>Expiry</label><input id="pcExp" placeholder="MM/YY" maxlength="5" autocomplete="cc-exp"></div>
-          <div><label>CVC</label><input id="pcCvc" inputmode="numeric" maxlength="4" autocomplete="cc-csc"></div>
-        </div>
-        <div class="pk-sumrow big" style="margin-top:16px"><span>${esc(label)}</span><b>${M(amount)}</b></div>
-        ${test ? `<div style="font-size:11.5px;color:var(--ink-4);margin-top:8px"><i class="fa-solid fa-flask" style="margin-right:6px"></i>Test mode — no card is charged.</div>` : ''}
-      </div>
-      <div class="ft"><button class="btn btn-ghost" data-x>Cancel</button><button class="btn btn-p" id="pcPay"><i class="fa-solid fa-lock"></i> Pay ${M(amount)}</button></div>`);
-    const num = $('pcNum'), exp = $('pcExp'), nm = $('pcName');
-    num.oninput = () => { num.value = num.value.replace(/\D/g,'').slice(0,16).replace(/(.{4})/g,'$1 ').trim(); $('pcNumV').textContent = (num.value + ' •••• •••• •••• ••••').slice(0,19); };
-    exp.oninput = () => { let v = exp.value.replace(/\D/g,'').slice(0,4); if (v.length > 2) v = v.slice(0,2) + '/' + v.slice(2); exp.value = v; $('pcExpV').textContent = v || 'MM/YY'; };
-    nm.oninput = () => { $('pcNameV').textContent = nm.value.toUpperCase() || 'CARDHOLDER'; };
-    $('pcPay').onclick = () => {
-      const bad = [[nm, nm.value.trim().length > 1], [num, num.value.replace(/\s/g,'').length >= 15], [exp, /^\d\d\/\d\d$/.test(exp.value)], [$('pcCvc'), /^\d{3,4}$/.test($('pcCvc').value)]];
-      let ok = true; bad.forEach(([el, v]) => { el.classList.toggle('err', !v); if (!v) ok = false; });
-      if (!ok) return;
-      const b = $('pcPay'); b.disabled = true; b.innerHTML = '<span class="pk-spin"></span> Processing…';
-      setTimeout(() => { closeOv(); onPaid(); }, 1300);
-    };
-    nm.focus();
-    return ov;
-  }
-
   /* single service checkout */
   function svcCheckout(id){
     const s = P.services.find(x => x.id === id); if (!s) return;
@@ -155,7 +123,7 @@
         </div>
         <div id="svTot" style="margin-top:16px"></div>
       </div>
-      <div class="ft"><button class="btn btn-ghost" data-x>Cancel</button><button class="btn btn-p" id="svGo">Continue to payment <i class="fa-solid fa-arrow-right"></i></button></div>`);
+      <div class="ft"><button class="btn btn-ghost" data-x>Cancel</button><button class="btn btn-p" id="svGo">Send enquiry <i class="fa-solid fa-paper-plane"></i></button></div>`);
     const tot = () => { const q = quote(); $('svQ').textContent = qty;
       $('svTot').innerHTML = `<div class="pk-sumrow"><span>Subtotal</span><b>${M(q.subtotal)}</b></div>${S.vatPct ? `<div class="pk-sumrow"><span>${esc(S.vatLabel||'VAT')} ${S.vatPct}%</span><b>${M(q.vat)}</b></div>` : ''}<div class="pk-sumrow big"><span>Total</span><b>${M(q.total)}</b></div>`; };
     ov.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { qty = Math.max(1, Math.min(20, qty + +b.dataset.q)); tot(); });
@@ -166,12 +134,10 @@
       $('svName').classList.toggle('err', !okN); $('svEmail').classList.toggle('err', !okE);
       if (!okN || !okE) return;
       const q = quote();
-      payDialog(q.total, s.name, () => {
-        const o = record('service', { adds:{ [id]:qty } }, who, q, 'full');
-        overlay(`<div class="bd pb-done"><div class="ring"><i class="fa-solid fa-check"></i></div><h3 style="font-size:22px">Payment received</h3>
-          <p style="font-size:13.5px;color:var(--ink-3);margin-top:8px">${esc(s.name)} × ${qty}. A tutor will contact you within one working day to schedule it.</p>
-          <div class="ref">${o.ref}</div><div><button class="btn btn-p" data-x>Done</button></div></div>`);
-      });
+      const o = record('service', { adds:{ [id]:qty } }, who, q, 'later');
+      overlay(`<div class="bd pb-done"><div class="ring"><i class="fa-solid fa-check"></i></div><h3 style="font-size:22px">Enquiry received</h3>
+        <p style="font-size:13.5px;color:var(--ink-3);margin-top:8px">${esc(s.name)} × ${qty}. No payment has been taken; a tutor will contact you within one working day to schedule it.</p>
+        <div class="ref">${o.ref}</div><div><button class="btn btn-p" data-x>Done</button></div></div>`);
     };
   }
 
@@ -181,7 +147,7 @@
   const STEPS = ['Exam','Level','Skills','Classes','Faculty','Add-ons','Review','Confirm'];
   const DKEY = 'bloom_pkg_draft';
   let D = {}; try { D = JSON.parse(localStorage.getItem(DKEY) || '{}'); } catch(e){}
-  const B = { step:0, dir:1, anim:true, pay:'deposit', done:null,
+  const B = { step:0, dir:1, anim:true, pay:'later', done:null,
     sel: Object.assign({ exam:null, variant:'', level:null, mods:[], pack:null, fac:'auto', adds:{} }, D.sel || {}),
     who: Object.assign({ name:'', email:'', phone:'', country:'', start:'', notes:'' }, D.who || {}) };
   if (B.sel.exam && !P.exams[B.sel.exam]) B.sel.exam = null;
@@ -276,8 +242,6 @@
       const po = (id, t, s, amt) => opt(B.pay === id, `data-pay="${id}"`, `<b>${t}</b><div class="s">${s}</div><div class="m">${amt}</div>`);
       return head(8, 'Confirm your <em>enrolment</em>', 'Reserve your teacher and start date now. Every package is itemised on the right — nothing is added later.')
       + `<div class="pb-pay">
-          ${po('deposit', 'Pay the deposit', S.depositPct + '% now, the balance before your first class.', M(q.deposit) + ' today')}
-          ${po('full', 'Pay in full', 'Settle the whole programme now.', M(q.total) + ' today')}
           ${po('later', 'Submit enrolment', 'No payment now — an adviser confirms your timetable and sends a payment link.', 'Pay later')}
         </div>
         <label style="display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--ink-3);cursor:pointer"><input type="checkbox" id="pbTerms" style="margin-top:3px"> <span>I accept the <a href="terms.html" target="_blank">terms</a> — free cancellation up to 14 days before the first class; unused classes valid for 6 months.</span></label>`; },
