@@ -1,11 +1,113 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { viteStaticCopy } from "vite-plugin-static-copy";
+import fs from "node:fs";
 import path from "node:path";
+import type { ServerResponse } from "node:http";
+import type { Connect, Plugin, PreviewServer, ViteDevServer } from "vite";
+
+const publicClonePages = new Set([
+  "ielts",
+  "platform",
+  "courses",
+  "packages",
+  "results",
+  "abroad",
+  "medical",
+  "about",
+  "blog",
+  "careers",
+  "contact",
+  "privacy",
+  "terms",
+  "login",
+  "404",
+]);
+
+function sendCloneHtml(res: ServerResponse, file: string, status = 200) {
+  try {
+    const html = fs.readFileSync(path.resolve(__dirname, "public", file));
+    res.statusCode = status;
+    res.setHeader("Content-Type", "text/html; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache");
+    res.end(html);
+  } catch {
+    res.statusCode = 500;
+    res.end(`Missing generated public clone page: ${file}`);
+  }
+}
+
+/* Serve the exact static prototype documents before the React SPA. The SPA
+   remains the admin/setup application; the public marketing pages are full
+   static documents so their prototype CSS/JS cannot leak into admin. */
+function publicPrototypeClonePlugin(): Plugin {
+  const handler: Connect.NextHandleFunction = (req, res, next) => {
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    const url = new URL(req.url ?? "/", "http://local");
+    let pathname: string;
+    try {
+      pathname = decodeURIComponent(url.pathname);
+    } catch {
+      return next();
+    }
+
+    const blogPost = pathname.match(/^\/blog\/([^/]+)\/?$/);
+    if (blogPost) {
+      res.statusCode = 302;
+      res.setHeader("Location", `/blog.html?post=${encodeURIComponent(blogPost[1])}`);
+      res.end();
+      return;
+    }
+
+    if (pathname === "/" || pathname === "/index.html") {
+      sendCloneHtml(res, "prototype-index.html");
+      return;
+    }
+
+    const withoutSlash = pathname.replace(/^\//, "").replace(/\/$/, "");
+    const pageName = withoutSlash.endsWith(".html")
+      ? withoutSlash.slice(0, -".html".length)
+      : withoutSlash;
+    if (!withoutSlash.includes("/") && publicClonePages.has(pageName)) {
+      sendCloneHtml(res, `${pageName}.html`);
+      return;
+    }
+
+    // Unknown extensionless public URLs use the prototype's designed 404.
+    // React-owned application routes and build/dev internals are excluded so
+    // admin, setup, API proxying, assets and HMR continue unchanged.
+    const reserved =
+      pathname.startsWith("/admin") ||
+      pathname.startsWith("/setup") ||
+      pathname.startsWith("/api") ||
+      pathname.startsWith("/@") ||
+      pathname.startsWith("/src") ||
+      pathname.startsWith("/node_modules") ||
+      pathname.startsWith("/tinymce") ||
+      pathname.startsWith("/assets") ||
+      pathname.startsWith("/site");
+    const hasExtension = path.posix.basename(pathname).includes(".");
+    if (!hasExtension && !reserved && pathname !== "/") {
+      sendCloneHtml(res, "404.html", 404);
+      return;
+    }
+    next();
+  };
+  return {
+    name: "serve-public-prototype-clone",
+    configureServer(server: ViteDevServer) {
+      server.middlewares.use(handler);
+    },
+    configurePreviewServer(server: PreviewServer) {
+      server.middlewares.use(handler);
+    },
+  };
+}
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    publicPrototypeClonePlugin(),
     react(),
     // Self-hosted TinyMCE (GPL, no cloud key): serve the package assets at
     // /tinymce/* in dev and copy them into the build output.

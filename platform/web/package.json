@@ -6,11 +6,13 @@
   "description": "Bloom Academy IELTS platform — React + Vite + TypeScript frontend",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && node scripts/finalize-public-build.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc -b --noEmit",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "clone:public": "node scripts/build-public-clone.mjs",
+    "verify:public": "node scripts/verify-public-clone.mjs"
   },
   "dependencies": {
     "@tinymce/tinymce-react": "6.3.1",
