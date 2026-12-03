@@ -156,6 +156,39 @@
           "href": "/login"
         }
       }
+    },
+    {
+      "id": "sec_where_next",
+      "label": "Where next",
+      "type": "where_next",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {
+        "heading": "Where next",
+        "items": [
+          {
+            "title": "Free placement test",
+            "body": "25 minutes for your level and a band per skill.",
+            "href": "/login?mode=signup",
+            "icon": "seedling"
+          },
+          {
+            "title": "Build your own package",
+            "body": "Exam, skills, classes and your tutor — priced line by line.",
+            "href": "/packages#build",
+            "icon": "sliders"
+          },
+          {
+            "title": "Open the sealed results",
+            "body": "Four real certificates, each with its turning point.",
+            "href": "/results",
+            "icon": "trophy"
+          }
+        ]
+      }
     }
   ]
 }

@@ -4,6 +4,65 @@
   "meta_description": "Preparation for doctors, nurses, dentists and pharmacists sitting OET or the IELTS 7.0-each requirement, delivered with Future MedsAcademy.",
   "sections": [
     {
+      "id": "sec_animated_hero",
+      "label": "Animated page hero",
+      "type": "animated_hero",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {
+        "tint": "#ef6a5a",
+        "eyebrow": "Medical English · OET",
+        "heading": "English for the <em>ward</em>, not the textbook.",
+        "lead": "OET preparation for doctors, nurses, dentists and pharmacists — clinical role-plays with practising clinicians and referral letters marked twice.",
+        "primary_btn": {
+          "label": "The OET pathway",
+          "href": "/medical#medical",
+          "icon": "stethoscope",
+          "style": "white"
+        },
+        "secondary_btn": {
+          "label": "Build an OET package",
+          "href": "/packages?exam=oet#build",
+          "icon": "sliders",
+          "style": "line"
+        },
+        "stats": [
+          {
+            "value": "B",
+            "label": "grade target",
+            "prefix": "",
+            "suffix": ""
+          },
+          {
+            "value": "2×",
+            "label": "letter marking",
+            "prefix": "",
+            "suffix": ""
+          },
+          {
+            "value": "5",
+            "label": "regulators",
+            "prefix": "",
+            "suffix": ""
+          }
+        ],
+        "fx": "medical",
+        "marquee": [
+          "GMC · UK",
+          "NMC · UK",
+          "AHPRA · Australia",
+          "DHA · Dubai",
+          "MCNZ · New Zealand",
+          "Referral letters",
+          "Clinical role-plays",
+          "Medical vocabulary"
+        ]
+      }
+    },
+    {
       "id": "sec_oet_compare",
       "label": "IELTS or OET",
       "type": "data_table",
@@ -345,6 +404,39 @@
           "label": "Sign in to my account",
           "href": "/login"
         }
+      }
+    },
+    {
+      "id": "sec_where_next",
+      "label": "Where next",
+      "type": "where_next",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {
+        "heading": "Where next",
+        "items": [
+          {
+            "title": "Build an OET package",
+            "body": "Referral letters and role-plays with clinicians.",
+            "href": "/packages?exam=oet#build",
+            "icon": "stethoscope"
+          },
+          {
+            "title": "Meet the teachers",
+            "body": "Former examiners — and the tutors you can choose.",
+            "href": "/about#staff",
+            "icon": "chalkboard-user"
+          },
+          {
+            "title": "Study abroad",
+            "body": "From the band you need to the offer letter and the flight.",
+            "href": "/abroad",
+            "icon": "plane-departure"
+          }
+        ]
       }
     }
   ]

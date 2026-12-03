@@ -19,6 +19,10 @@
         "href": "/courses"
       },
       {
+        "label": "Build a package",
+        "href": "/packages"
+      },
+      {
         "label": "Results",
         "href": "/results"
       },
@@ -59,6 +63,10 @@
       {
         "label": "Courses",
         "href": "/courses"
+      },
+      {
+        "label": "Build a package",
+        "href": "/packages"
       },
       {
         "label": "Results",
@@ -211,11 +219,11 @@
     "legal_links": [
       {
         "label": "Privacy",
-        "href": "/contact"
+        "href": "/privacy"
       },
       {
         "label": "Terms",
-        "href": "/contact"
+        "href": "/terms"
       },
       {
         "label": "Contact",

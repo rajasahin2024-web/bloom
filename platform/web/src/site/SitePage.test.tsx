@@ -110,7 +110,9 @@ describe("SitePage", () => {
 
   it("shows error state on API failure", async () => {
     const { ApiError } = await import("@/lib/api");
-    vi.mocked(apiFetch).mockRejectedValueOnce(new ApiError("Not found", 404));
+    vi.mocked(apiFetch)
+      .mockRejectedValueOnce(new ApiError("Not found", 404))
+      .mockRejectedValueOnce(new ApiError("Not found", 404));
     render(<SitePage slug="home" />);
 
     await waitFor(() => {

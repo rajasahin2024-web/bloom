@@ -38,6 +38,10 @@ SITE_SLUGS = [
     "careers",
     "contact",
     "login",
+    "packages",
+    "privacy",
+    "terms",
+    "404",
 ]
 
 client = TestClient(app)

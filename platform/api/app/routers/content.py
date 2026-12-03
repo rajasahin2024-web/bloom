@@ -47,6 +47,10 @@ _PAGE_SEEDS = {
     "careers": "careers_sections.json",
     "contact": "contact_sections.json",
     "login": "login_sections.json",
+    "packages": "packages_sections.json",
+    "privacy": "privacy_sections.json",
+    "terms": "terms_sections.json",
+    "404": "404_sections.json",
 }
 
 

@@ -57,19 +57,30 @@ export function SitePage({ slug: slugProp }: { slug?: string }) {
     setError(null);
     document.title =
       "Bloom IELTS Academy — the school for English, accepted all over the globe";
+    const applyPage = (data: SitePageData) => {
+      setPage(data);
+      if (data.title) document.title = data.title;
+      if (data.meta_description) {
+        document
+          .querySelector('meta[name="description"]')
+          ?.setAttribute("content", data.meta_description);
+      }
+    };
     apiFetch<SitePageData>(`/api/content/pages/${slug}`)
-      .then(({ data }) => {
-        setPage(data);
-        if (data.title) document.title = data.title;
-        if (data.meta_description) {
-          document
-            .querySelector('meta[name="description"]')
-            ?.setAttribute("content", data.meta_description);
+      .then(({ data }) => applyPage(data))
+      .catch((e: unknown) => {
+        if (e instanceof ApiError && e.status === 404 && slug !== "404") {
+          // Unknown public slugs render the CMS-backed prototype 404 page
+          // inside the normal site chrome rather than the bare router error.
+          apiFetch<SitePageData>("/api/content/pages/404")
+            .then(({ data }) => applyPage(data))
+            .catch((fallbackError: unknown) =>
+              setError(fallbackError instanceof ApiError ? fallbackError.message : "Could not load the page."),
+            );
+          return;
         }
-      })
-      .catch((e: unknown) =>
-        setError(e instanceof ApiError ? e.message : "Could not load the page."),
-      );
+        setError(e instanceof ApiError ? e.message : "Could not load the page.");
+      });
   }, [slug]);
 
   useEffect(() => {

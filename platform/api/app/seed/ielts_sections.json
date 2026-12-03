@@ -4,6 +4,65 @@
   "meta_description": "A complete guide to IELTS Listening, Reading, Writing and Speaking: timings, question types, band descriptors, raw-score tables and the mistakes that cost the most marks.",
   "sections": [
     {
+      "id": "sec_animated_hero",
+      "label": "Animated page hero",
+      "type": "animated_hero",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {
+        "tint": "#3899d4",
+        "eyebrow": "The exams",
+        "heading": "Every exam, <em>decoded</em>.",
+        "lead": "IELTS, TOEFL iBT, PTE Academic, OET and Duolingo — how each one is scored, what each examiner is listening for, and which one fits where you are going.",
+        "primary_btn": {
+          "label": "How each exam works",
+          "href": "/ielts#ielts",
+          "icon": "book-open",
+          "style": "white"
+        },
+        "secondary_btn": {
+          "label": "Free placement test",
+          "href": "/login?mode=signup",
+          "icon": "seedling",
+          "style": "line"
+        },
+        "stats": [
+          {
+            "value": "5",
+            "label": "exams taught",
+            "prefix": "",
+            "suffix": ""
+          },
+          {
+            "value": "9.0",
+            "label": "top IELTS band",
+            "prefix": "",
+            "suffix": ""
+          },
+          {
+            "value": "48",
+            "suffix": "h",
+            "label": "marking turnaround",
+            "prefix": ""
+          }
+        ],
+        "fx": "exams",
+        "marquee": [
+          "IELTS Academic",
+          "IELTS General Training",
+          "TOEFL iBT",
+          "PTE Academic",
+          "OET · Medicine",
+          "OET · Nursing",
+          "Duolingo English Test",
+          "CEFR A1–C2"
+        ]
+      }
+    },
+    {
       "id": "sec_exam_table",
       "label": "Exam format table",
       "type": "data_table",
@@ -718,6 +777,39 @@
           "label": "Sign in to my account",
           "href": "/login"
         }
+      }
+    },
+    {
+      "id": "sec_where_next",
+      "label": "Where next",
+      "type": "where_next",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {
+        "heading": "Where next",
+        "items": [
+          {
+            "title": "Free placement test",
+            "body": "25 minutes for your level and a band per skill.",
+            "href": "/login?mode=signup",
+            "icon": "seedling"
+          },
+          {
+            "title": "Build your own package",
+            "body": "Exam, skills, classes and your tutor — priced line by line.",
+            "href": "/packages#build",
+            "icon": "sliders"
+          },
+          {
+            "title": "Guess the band",
+            "body": "Three real sentences. Can you score like an examiner?",
+            "href": "/results#guess",
+            "icon": "gavel"
+          }
+        ]
       }
     }
   ]

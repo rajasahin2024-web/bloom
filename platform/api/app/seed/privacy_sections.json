@@ -1,0 +1,121 @@
+{
+  "slug": "privacy",
+  "title": "Privacy policy — Bloom IELTS Academy",
+  "meta_description": "Written to be read. We collect what we need to teach you and contact you, and nothing else. Last updated 11 September 2026.",
+  "sections": [
+    {
+      "id": "sec_legal",
+      "label": "Privacy policy",
+      "type": "legal_page",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {
+        "eyebrow": "Legal",
+        "heading": "Privacy policy",
+        "lead": "Written to be read. We collect what we need to teach you and contact you, and nothing else. Last updated 11 September 2026.",
+        "blocks": [
+          {
+            "title": "1. What we collect",
+            "body": "",
+            "bullets": [
+              "Your name, email address and phone number when you submit an enquiry or enrol.",
+              "Your country and first language, which we use to target the grammar errors most common for speakers of your language.",
+              "Your exam track, target band and test date.",
+              "Everything you produce in the platform — essays, speaking transcripts, quiz answers, mock results and study-plan progress.",
+              "Payment records for the courses you buy. We do not store card numbers; those are held by our payment processor."
+            ]
+          },
+          {
+            "title": "2. What we do with it",
+            "body": "",
+            "bullets": [
+              "Teach you. Your placement result and your submitted work drive your study plan, your band estimates and the feedback your teacher sees.",
+              "Contact you about your course, your sessions and your results.",
+              "Improve the course. We look at aggregate outcomes — average band gain by cohort, which question types students fail most — never at individual work outside your own teaching team."
+            ]
+          },
+          {
+            "title": "3. What we never do",
+            "body": "",
+            "bullets": [
+              "Sell your data. To anyone, for any purpose.",
+              "Share your work with other students unless you explicitly publish it.",
+              "Use your essays or recordings in marketing without asking you first, in writing."
+            ]
+          },
+          {
+            "title": "4. Who can see your work",
+            "body": "Your assigned teacher, the academic staff responsible for your cohort, and Bloom administration. Nobody else. Teachers see the students in their own cohorts, not the whole school.",
+            "bullets": []
+          },
+          {
+            "title": "5. Where it is stored",
+            "body": "Platform progress is held in your browser on the device you study on. Account records, enrolment and payment history are held on servers in the European Union and India. We keep enrolment records for seven years to meet accounting obligations, and teaching records for three years after your course ends.",
+            "bullets": []
+          },
+          {
+            "title": "6. Your rights",
+            "body": "",
+            "bullets": [
+              "Ask for a copy of everything we hold about you.",
+              "Correct anything that is wrong.",
+              "Ask us to delete your account and your work. We will, except where accounting law requires us to keep an enrolment record.",
+              "Withdraw consent for marketing at any time, without affecting your course."
+            ]
+          },
+          {
+            "title": "7. Cookies",
+            "body": "We use one essential cookie to keep you signed in, and local storage to hold your study progress on your own device. We do not run advertising trackers. If we add analytics, the notice on this site will tell you before it loads.",
+            "bullets": []
+          },
+          {
+            "title": "8. Children",
+            "body": "Bloom teaches students aged 16 and over. If you are under 18, a parent or guardian must consent to enrolment.",
+            "bullets": []
+          },
+          {
+            "title": "9. Contact",
+            "body": "Write to privacy@bloomielts.com or to Bloom IELTS Academy Pvt Ltd, 8th Floor, 7 Hills, Opposite High Court, Jalna Road, Sancheti Nagar, Town Center, Chhatrapati Sambhajinagar (Aurangabad), Maharashtra 431003, India. We reply to data requests within thirty days.",
+            "bullets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_where_next",
+      "label": "Where next",
+      "type": "where_next",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {
+        "heading": "Where next",
+        "items": [
+          {
+            "title": "Back to home",
+            "body": "Start from the beginning.",
+            "href": "/",
+            "icon": "house"
+          },
+          {
+            "title": "All courses",
+            "body": "Intensives, evening cohorts and one-to-one tuition.",
+            "href": "/courses",
+            "icon": "layer-group"
+          },
+          {
+            "title": "Talk to an advisor",
+            "body": "Email or WhatsApp — a reply within one working day.",
+            "href": "/contact",
+            "icon": "comments"
+          }
+        ]
+      }
+    }
+  ]
+}

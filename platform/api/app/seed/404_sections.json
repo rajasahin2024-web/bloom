@@ -1,0 +1,94 @@
+{
+  "slug": "404",
+  "title": "Page not found — Bloom IELTS Academy",
+  "meta_description": "The requested Bloom page could not be found.",
+  "sections": [
+    {
+      "id": "sec_not_found",
+      "label": "404 content",
+      "type": "not_found",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {
+        "eyebrow": "Error 404",
+        "heading": "That page is not <em>here</em>.",
+        "lead": "It may have moved, or the link may be wrong. Here is where most people are going.",
+        "items": [
+          {
+            "title": "Free placement test",
+            "body": "Twenty-five minutes for a real CEFR level and a band per skill.",
+            "href": "/login",
+            "icon": "clipboard-question"
+          },
+          {
+            "title": "Courses and pricing",
+            "body": "Eight-week intensives, evening cohorts and one-to-one tuition.",
+            "href": "/courses",
+            "icon": "graduation-cap"
+          },
+          {
+            "title": "The IELTS exam explained",
+            "body": "Every section and question type, with the band descriptors.",
+            "href": "/ielts",
+            "icon": "book-open"
+          },
+          {
+            "title": "Guides from examiners",
+            "body": "Strategy posts on writing, speaking, reading and timing.",
+            "href": "/blog",
+            "icon": "pen-nib"
+          },
+          {
+            "title": "Study abroad",
+            "body": "Universities that have admitted Bloom students.",
+            "href": "/abroad",
+            "icon": "building-columns"
+          },
+          {
+            "title": "Talk to us",
+            "body": "A free consultation, or a message on WhatsApp.",
+            "href": "/contact",
+            "icon": "comments"
+          }
+        ],
+        "home_label": "Back to the homepage"
+      }
+    },
+    {
+      "id": "sec_where_next",
+      "label": "Where next",
+      "type": "where_next",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {
+        "heading": "Where next",
+        "items": [
+          {
+            "title": "Back to home",
+            "body": "Start from the beginning.",
+            "href": "/",
+            "icon": "house"
+          },
+          {
+            "title": "All courses",
+            "body": "Intensives, evening cohorts and one-to-one tuition.",
+            "href": "/courses",
+            "icon": "layer-group"
+          },
+          {
+            "title": "Talk to an advisor",
+            "body": "Email or WhatsApp — a reply within one working day.",
+            "href": "/contact",
+            "icon": "comments"
+          }
+        ]
+      }
+    }
+  ]
+}

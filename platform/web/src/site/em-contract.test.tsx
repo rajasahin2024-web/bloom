@@ -1,9 +1,9 @@
 /**
  * TEC-146 — heading-accent contract: every page seed whose prototype heading
  * wraps accent words in `<em>` must render that many real <em> elements.
- * Counts are the prototype inventory (per page); courses excludes the stray
- * post-</html> catalogue section (TL ruling) and Bloom.html's wizard-stage
- * headings are not part of the public site.
+ * Counts are the updated-prototype inventory (per page), including the new
+ * animated/interactive marketing sections; Bloom.html wizard-stage headings
+ * are not part of the public site.
  */
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
@@ -16,16 +16,16 @@ import type { SiteSection } from "./sections/types";
 const SEED_DIR = resolve(__dirname, "../../../api/app/seed");
 
 const EM_COUNTS: Record<string, number> = {
-  home: 17,
-  ielts: 7,
-  about: 5,
+  home: 19,
+  ielts: 8,
+  about: 6,
   careers: 5,
-  abroad: 4,
-  courses: 3,
-  medical: 3,
+  abroad: 5,
+  courses: 9,
+  medical: 4,
   platform: 3,
-  results: 3,
-  blog: 2,
+  results: 5,
+  blog: 3,
   contact: 1,
   login: 1,
 };
@@ -57,7 +57,7 @@ describe("<em> heading-accent contract", () => {
   it("em elements carry accent text, not literal markup", () => {
     const container = renderPage("home");
     const ems = [...container.querySelectorAll("em")].map((e) => e.textContent);
-    expect(ems).toContain("marked the real exam");
+    expect(ems).toContain("boarding gate");
     expect(ems).toContain("whole");
     expect(ems.every((t) => t && !t.includes("<"))).toBe(true);
   });

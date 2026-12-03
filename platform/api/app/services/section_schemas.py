@@ -23,6 +23,60 @@ SECTION_TYPES: dict[str, dict[str, Any]] = {
         "links": [{"label": _ANY, "href": _ANY}],
         "cta": {"signin_href": _ANY, "signup_href": _ANY, "signup_label": _ANY},
     },
+    # Interactive marketing widgets ported from the updated prototype. Their
+    # data is intentionally bundled in the frontend reference dataset rather
+    # than edited as dozens of CMS fields; heading overrides stay permissive.
+    "home_hero_interactive": {},
+    "journey": {},
+    "testimonial_scroll": {},
+    "course_rail": {},
+    "course_finder": {"eyebrow": _ANY, "heading": _ANY, "lead": _ANY},
+    "course_catalogue": {"eyebrow": _ANY, "heading": _ANY, "lead": _ANY},
+    "week_plan": {"eyebrow": _ANY, "heading": _ANY, "lead": _ANY},
+    "package_teaser": {"eyebrow": _ANY, "heading": _ANY, "lead": _ANY},
+    "package_builder": {},
+    "package_services": {"eyebrow": _ANY, "heading": _ANY, "lead": _ANY},
+    "results_experience": {},
+    "photo_band": {
+        "columns": _ANY,
+        "items": [{"media_url": _ANY, "placeholder": _ANY, "caption": _ANY, "sub": _ANY}],
+    },
+    "package_hero": {
+        "eyebrow": _ANY,
+        "heading": _ANY,
+        "lead": _ANY,
+        "primary_label": _ANY,
+        "secondary_label": _ANY,
+    },
+    "where_next": {
+        "heading": _ANY,
+        "items": [{"title": _ANY, "body": _ANY, "href": _ANY, "icon": _ANY}],
+    },
+    "legal_page": {
+        "eyebrow": _ANY,
+        "heading": _ANY,
+        "lead": _ANY,
+        "blocks": [{"title": _ANY, "body": _ANY, "bullets": [_ANY]}],
+    },
+    "not_found": {
+        "eyebrow": _ANY,
+        "heading": _ANY,
+        "lead": _ANY,
+        "items": [{"title": _ANY, "body": _ANY, "href": _ANY, "icon": _ANY}],
+        "home_label": _ANY,
+    },
+    # Animated public-page hero (.pgx) ported from the updated prototype.
+    "animated_hero": {
+        "tint": _ANY,
+        "eyebrow": _ANY,
+        "heading": _ANY,
+        "lead": _ANY,
+        "primary_btn": {"label": _ANY, "href": _ANY, "icon": _ANY, "style": _ANY},
+        "secondary_btn": {"label": _ANY, "href": _ANY, "icon": _ANY, "style": _ANY},
+        "stats": [{"value": _ANY, "label": _ANY, "prefix": _ANY, "suffix": _ANY}],
+        "fx": _ANY,
+        "marquee": [_ANY],
+    },
     "hero": {
         "badge": _ANY,
         "headline": _ANY,

@@ -1,0 +1,83 @@
+{
+  "slug": "packages",
+  "title": "Build your own preparation programme — Bloom IELTS Academy",
+  "meta_description": "Build a flexible IELTS, TOEFL iBT or OET preparation package: choose skills, live classes, teacher and add-on services with transparent pricing.",
+  "sections": [
+    {
+      "id": "sec_package_hero",
+      "label": "Package hero",
+      "type": "package_hero",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {
+        "eyebrow": "Flexible English Test Preparation Packages",
+        "heading": "Build your own <em>preparation</em> programme.",
+        "lead": "IELTS, TOEFL iBT or OET. Choose your level, the skills you want to fix, how many live classes you need and the teacher you want — and see every euro of the price before you enrol.",
+        "primary_label": "Start building",
+        "secondary_label": "Just one service"
+      }
+    },
+    {
+      "id": "sec_package_builder",
+      "label": "Package builder",
+      "type": "package_builder",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {}
+    },
+    {
+      "id": "sec_package_services",
+      "label": "Individual services",
+      "type": "package_services",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {
+        "eyebrow": "Individual services",
+        "heading": "Need <em>one thing</em> marked?",
+        "lead": "Every service can be requested on its own — no course, no subscription. A tutor contacts you within one working day to schedule it."
+      }
+    },
+    {
+      "id": "sec_where_next",
+      "label": "Where next",
+      "type": "where_next",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {
+        "heading": "Where next",
+        "items": [
+          {
+            "title": "Meet the teachers",
+            "body": "Former examiners — and the tutors you can choose.",
+            "href": "/about#staff",
+            "icon": "users"
+          },
+          {
+            "title": "All courses",
+            "body": "Intensives, evening cohorts and one-to-one tuition.",
+            "href": "/courses",
+            "icon": "layer-group"
+          },
+          {
+            "title": "Talk to an advisor",
+            "body": "Email or WhatsApp — a reply within one working day.",
+            "href": "/contact",
+            "icon": "comments"
+          }
+        ]
+      }
+    }
+  ]
+}

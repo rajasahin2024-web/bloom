@@ -27,6 +27,7 @@ export function AppRouter() {
               CMS catch-slug so /blog stays the CMS page. */}
           <Route path="/blog/:slug" element={<BlogPostPage />} />
           <Route path="/:slug" element={<SitePage />} />
+          <Route path="*" element={<SitePage slug="404" />} />
         </Route>
         {/* /login is standalone — the prototype's auth page has no site
             chrome, so it renders outside SiteLayout. The static path

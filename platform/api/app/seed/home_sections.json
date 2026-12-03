@@ -5,45 +5,14 @@
   "sections": [
     {
       "id": "hero",
-      "label": "Hero",
-      "type": "hero",
+      "label": "Animated homepage hero",
+      "type": "home_hero_interactive",
       "enabled": true,
       "animation": {
         "type": "fade",
         "delay_ms": 0
       },
-      "props": {
-        "badge": "New — Placement test now gives a CEFR level and a band per skill",
-        "headline": "Reach your band with teachers who <em>marked the real exam</em>.",
-        "subhead": "Bloom is an English school and a study platform in one. We start with a placement test that gives you an honest level, then build the plan, the practice and the feedback around whatever that test says you are weakest at.",
-        "primary_btn": {
-          "label": "Take the free placement test",
-          "href": "/login?mode=signup"
-        },
-        "secondary_btn": {
-          "label": "See how it works",
-          "href": "/ielts#how"
-        },
-        "stats_line": {
-          "students": "2,840",
-          "band_gain": "+1.4",
-          "reach_pct": "92%"
-        },
-        "avatars": [
-          {
-            "media_url": "",
-            "initials": "AR"
-          },
-          {
-            "media_url": "",
-            "initials": "SM"
-          },
-          {
-            "media_url": "",
-            "initials": "PK"
-          }
-        ]
-      }
+      "props": {}
     },
     {
       "id": "sec_stats",
@@ -96,54 +65,15 @@
       }
     },
     {
-      "id": "sec_destinations",
-      "label": "Destinations",
-      "type": "destinations",
+      "id": "sec_journey",
+      "label": "Student journey",
+      "type": "journey",
       "enabled": true,
       "animation": {
         "type": "fade",
         "delay_ms": 0
       },
-      "props": {
-        "heading": "Our students go on to",
-        "items": [
-          {
-            "name": "University of Manchester",
-            "flag_url": "",
-            "blurb": "United Kingdom"
-          },
-          {
-            "name": "UNSW Sydney",
-            "flag_url": "",
-            "blurb": "Australia"
-          },
-          {
-            "name": "University of Toronto",
-            "flag_url": "",
-            "blurb": "Canada"
-          },
-          {
-            "name": "King's College London",
-            "flag_url": "",
-            "blurb": "United Kingdom"
-          },
-          {
-            "name": "TU Delft",
-            "flag_url": "",
-            "blurb": "Netherlands"
-          },
-          {
-            "name": "NHS Registration",
-            "flag_url": "",
-            "blurb": "Medical"
-          },
-          {
-            "name": "Canada PR",
-            "flag_url": "",
-            "blurb": "Immigration"
-          }
-        ]
-      }
+      "props": {}
     },
     {
       "id": "sec_what",
@@ -444,6 +374,17 @@
         },
         "eyebrow": "Inside the student portal"
       }
+    },
+    {
+      "id": "sec_stories_scroll",
+      "label": "Testimonials scroll",
+      "type": "testimonial_scroll",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {}
     },
     {
       "id": "sec_certificates",
@@ -931,6 +872,17 @@
       }
     },
     {
+      "id": "sec_course_rail",
+      "label": "Course rail",
+      "type": "course_rail",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {}
+    },
+    {
       "id": "sec_pricing",
       "label": "Pricing",
       "type": "pricing_tiers",
@@ -1117,6 +1069,39 @@
           "label": "Sign in to my account",
           "href": "/login"
         }
+      }
+    },
+    {
+      "id": "sec_where_next",
+      "label": "Where next",
+      "type": "where_next",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {
+        "heading": "Where next",
+        "items": [
+          {
+            "title": "Build your own package",
+            "body": "Exam, skills, classes and your tutor — priced line by line.",
+            "href": "/packages#build",
+            "icon": "sliders"
+          },
+          {
+            "title": "Open the sealed results",
+            "body": "Four real certificates, each with its turning point.",
+            "href": "/results",
+            "icon": "trophy"
+          },
+          {
+            "title": "Study abroad",
+            "body": "From the band you need to the offer letter and the flight.",
+            "href": "/abroad",
+            "icon": "plane-departure"
+          }
+        ]
       }
     }
   ]

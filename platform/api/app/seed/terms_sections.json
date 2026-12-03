@@ -1,0 +1,136 @@
+{
+  "slug": "terms",
+  "title": "Terms and conditions — Bloom IELTS Academy",
+  "meta_description": "The commercial terms of studying with Bloom, including our refund schedule and the one thing we will never promise you. Last updated 11 September 2026.",
+  "sections": [
+    {
+      "id": "sec_legal",
+      "label": "Terms and conditions",
+      "type": "legal_page",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {
+        "eyebrow": "Legal",
+        "heading": "Terms and conditions",
+        "lead": "The commercial terms of studying with Bloom, including our refund schedule and the one thing we will never promise you. Last updated 11 September 2026.",
+        "blocks": [
+          {
+            "title": "1. Who we are",
+            "body": "Bloom IELTS Academy Pvt Ltd, registered in India, CIN U85499KA2025PTC198420, VATIN 27ABMCB4821K1ZP, at 8th Floor, 7 Hills, Jalna Road, Chhatrapati Sambhajinagar 431003. \"We\" and \"Bloom\" mean that company. \"You\" means the student.",
+            "bullets": []
+          },
+          {
+            "title": "2. What you are buying",
+            "body": "",
+            "bullets": [
+              "Access to the Bloom platform for the length of your course, including the School library, the skill labs, mock tests and your study plan.",
+              "The live classes timetabled for your cohort.",
+              "The one-to-one sessions included in your tier, if any.",
+              "Marking and feedback on the work your course includes."
+            ]
+          },
+          {
+            "title": "3. What we do not promise",
+            "body": "We do not guarantee a band. No honest provider does — your score depends on your work as much as on our teaching. What we do commit to is the teaching, the marking and the contact hours your course specifies. If we fail to deliver those, you are entitled to a refund of the undelivered portion.",
+            "bullets": []
+          },
+          {
+            "title": "4. Payment",
+            "body": "",
+            "bullets": [
+              "Fees are payable before the course starts unless we have agreed an instalment plan in writing.",
+              "Instalments not paid within fourteen days of the due date may result in suspended platform access until the account is settled.",
+              "Prices are in Indian euros and include VAT where applicable."
+            ]
+          },
+          {
+            "title": "5. Cancellation and refunds",
+            "body": "",
+            "bullets": [
+              "Cancel more than seven days before your course starts: full refund.",
+              "Cancel within seven days of the start: 75% refund.",
+              "Cancel after the course starts: pro-rata refund of the unused weeks, less a 15% administration fee.",
+              "One-to-one sessions cancelled more than three hours ahead are refunded or rescheduled. Inside three hours they are charged.",
+              "If we cancel a class, we reschedule it or refund it. Your choice."
+            ]
+          },
+          {
+            "title": "6. Your conduct",
+            "body": "",
+            "bullets": [
+              "Your account is yours. Sharing your login is grounds for termination without refund.",
+              "Do not redistribute our materials — the passages, recordings, notes and model answers are ours.",
+              "Treat teachers and other students civilly. We will remove anyone who does not."
+            ]
+          },
+          {
+            "title": "7. Our materials",
+            "body": "Everything in the School and the platform is the intellectual property of Bloom IELTS Academy, except where credited otherwise. You may use it to study. You may not copy, resell, publish or use it to teach others commercially.",
+            "bullets": []
+          },
+          {
+            "title": "8. Your work",
+            "body": "Your essays, recordings and answers remain yours. You grant us the licence needed to mark them, store them and show them to your teaching team. We will not publish them or use them in marketing without your written consent.",
+            "bullets": []
+          },
+          {
+            "title": "9. IELTS, TOEFL, PTE and OET",
+            "body": "Bloom is an independent preparation provider. We are not affiliated with, endorsed by or acting as an agent for the British Council, IDP, Cambridge Assessment, ETS, Pearson or OET. Band descriptors and score tables are referenced for teaching purposes; the awarding bodies own them.",
+            "bullets": []
+          },
+          {
+            "title": "10. Study abroad advice",
+            "body": "Our FMA Overseas partnership gives guidance on university requirements and applications. Admission decisions and visa decisions belong to the institution and the government concerned, never to us. We do not guarantee an offer or a visa.",
+            "bullets": []
+          },
+          {
+            "title": "11. Liability",
+            "body": "Our liability to you is limited to the fees you have paid. We are not liable for consequential loss — a missed university deadline, a rejected visa, or a lost job offer.",
+            "bullets": []
+          },
+          {
+            "title": "12. Changes and disputes",
+            "body": "We may change these terms; material changes will be emailed to enrolled students at least thirty days ahead. These terms are governed by the laws of India, and the courts of Chhatrapati Sambhajinagar have jurisdiction. We would rather resolve anything by talking to you first: hello@bloomielts.com.",
+            "bullets": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_where_next",
+      "label": "Where next",
+      "type": "where_next",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {
+        "heading": "Where next",
+        "items": [
+          {
+            "title": "Back to home",
+            "body": "Start from the beginning.",
+            "href": "/",
+            "icon": "house"
+          },
+          {
+            "title": "All courses",
+            "body": "Intensives, evening cohorts and one-to-one tuition.",
+            "href": "/courses",
+            "icon": "layer-group"
+          },
+          {
+            "title": "Talk to an advisor",
+            "body": "Email or WhatsApp — a reply within one working day.",
+            "href": "/contact",
+            "icon": "comments"
+          }
+        ]
+      }
+    }
+  ]
+}

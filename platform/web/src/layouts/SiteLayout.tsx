@@ -17,6 +17,7 @@ import { NavSection } from "@/site/sections/NavSection";
 import { FooterSection } from "@/site/sections/FooterSection";
 import { Icon } from "@/site/sections/Icon";
 import { SitePreloader } from "@/site/SitePreloader";
+import { SiteExtras } from "@/site/SiteExtras";
 import { initSiteRuntime } from "@/site/siteRuntime";
 import "@/styles/site.css";
 
@@ -95,6 +96,7 @@ export function SiteLayout() {
         <Outlet />
       </main>
       <FooterSection props={chrome.footer} />
+      <SiteExtras />
     </div>
   );
 }

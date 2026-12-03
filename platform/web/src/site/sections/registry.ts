@@ -6,7 +6,7 @@
  * FieldSpec kinds: text, textarea, richtext, url, image, toggle, select,
  * group (nested single object) and list:true (array of itemFields).
  */
-import type { ComponentType } from "react";
+import { createElement, type ComponentType } from "react";
 import { NavSection } from "./NavSection";
 import { HeroSection } from "./HeroSection";
 import { StatsStripSection } from "./StatsStripSection";
@@ -39,7 +39,28 @@ import { JobFormSection } from "./JobFormSection";
 import { BlogGridSection } from "./BlogGridSection";
 import { BlogFilterSection } from "./BlogFilterSection";
 import { AuthPageSection } from "./AuthPageSection";
+import { AnimatedHeroSection } from "./AnimatedHeroSection";
+import { LegalPageSection, NotFoundSection, PackageHeroSection, PhotoBandSection, WhereNextSection } from "./UtilitySections";
+import { CourseFinderSection, CourseCatalogueSection, WeekPlanSection, PackageTeaserSection, PackageBuilderSection, PackageServicesSection, ResultsExperienceSection } from "./InteractiveMarketingSections";
+import { HomeHeroSection, JourneySection, TestimonialScrollSection, CourseRailSection } from "./HomeInteractiveSections";
 import type { FieldSpec, SectionMeta } from "./types";
+
+
+// The homepage interaction components expose direct React props rather than
+// the CMS `{props}` wrapper used by SECTION_REGISTRY; these adapters keep
+// the component files isolated while preserving the typed-section contract.
+function HomeHeroRegistry({ props }: { props: Record<string, never> }) {
+  return createElement(HomeHeroSection, props);
+}
+function JourneyRegistry({ props }: { props: Record<string, never> }) {
+  return createElement(JourneySection, props);
+}
+function TestimonialScrollRegistry({ props }: { props: Record<string, never> }) {
+  return createElement(TestimonialScrollSection, props);
+}
+function CourseRailRegistry({ props }: { props: Record<string, never> }) {
+  return createElement(CourseRailSection, props);
+}
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const SECTION_REGISTRY: Record<string, ComponentType<{ props: any; animation?: any }>> = {
@@ -75,6 +96,23 @@ export const SECTION_REGISTRY: Record<string, ComponentType<{ props: any; animat
   blog_grid: BlogGridSection,
   blog_filter: BlogFilterSection,
   auth_page: AuthPageSection,
+  animated_hero: AnimatedHeroSection,
+  where_next: WhereNextSection,
+  legal_page: LegalPageSection,
+  not_found: NotFoundSection,
+  package_hero: PackageHeroSection,
+  photo_band: PhotoBandSection,
+  home_hero_interactive: HomeHeroRegistry,
+  journey: JourneyRegistry,
+  testimonial_scroll: TestimonialScrollRegistry,
+  course_rail: CourseRailRegistry,
+  course_finder: CourseFinderSection,
+  course_catalogue: CourseCatalogueSection,
+  week_plan: WeekPlanSection,
+  package_teaser: PackageTeaserSection,
+  package_builder: PackageBuilderSection,
+  package_services: PackageServicesSection,
+  results_experience: ResultsExperienceSection,
 };
 
 const linkFields: FieldSpec[] = [
@@ -1045,6 +1083,163 @@ export const SECTION_META: Record<string, SectionMeta> = {
         list: true,
         itemFields: [{ kind: "text", key: "label", label: "Label" }],
       },
+    ],
+  },
+  animated_hero: {
+    label: "Animated page hero",
+    fields: [
+      { kind: "text", key: "tint", label: "Accent colour" },
+      { kind: "text", key: "eyebrow", label: "Eyebrow" },
+      { kind: "textarea", key: "heading", label: "Heading" },
+      { kind: "textarea", key: "lead", label: "Lead" },
+      { kind: "group", key: "primary_btn", label: "Primary button", fields: [
+        { kind: "text", key: "label", label: "Label" },
+        { kind: "url", key: "href", label: "Link" },
+        { kind: "text", key: "icon", label: "Icon" },
+      ] },
+      { kind: "group", key: "secondary_btn", label: "Secondary button", fields: [
+        { kind: "text", key: "label", label: "Label" },
+        { kind: "url", key: "href", label: "Link" },
+        { kind: "text", key: "icon", label: "Icon" },
+      ] },
+      { kind: "select", key: "fx", label: "Visual", options: ["exams", "courses", "abroad", "medical", "blog", "about", "careers"] },
+      { kind: "text", key: "stats", label: "Stats", list: true, itemFields: [
+        { kind: "text", key: "value", label: "Value" },
+        { kind: "text", key: "label", label: "Label" },
+        { kind: "text", key: "prefix", label: "Prefix" },
+        { kind: "text", key: "suffix", label: "Suffix" },
+      ] },
+    ],
+  },
+  where_next: {
+    label: "Where next",
+    fields: [
+      { kind: "text", key: "heading", label: "Heading" },
+      { kind: "text", key: "items", label: "Links", list: true, itemFields: [
+        { kind: "text", key: "title", label: "Title" },
+        { kind: "textarea", key: "body", label: "Body" },
+        { kind: "url", key: "href", label: "Link" },
+        { kind: "text", key: "icon", label: "Icon" },
+      ] },
+    ],
+  },
+  legal_page: {
+    label: "Legal page",
+    fields: [
+      { kind: "text", key: "eyebrow", label: "Eyebrow" },
+      { kind: "text", key: "heading", label: "Heading" },
+      { kind: "textarea", key: "lead", label: "Lead" },
+      { kind: "text", key: "blocks", label: "Blocks", list: true, itemFields: [
+        { kind: "text", key: "title", label: "Title" },
+        { kind: "textarea", key: "body", label: "Body" },
+      ] },
+    ],
+  },
+  not_found: {
+    label: "404 content",
+    fields: [
+      { kind: "text", key: "eyebrow", label: "Eyebrow" },
+      { kind: "text", key: "heading", label: "Heading" },
+      { kind: "textarea", key: "lead", label: "Lead" },
+      { kind: "text", key: "items", label: "Links", list: true, itemFields: [
+        { kind: "text", key: "title", label: "Title" },
+        { kind: "textarea", key: "body", label: "Body" },
+        { kind: "url", key: "href", label: "Link" },
+        { kind: "text", key: "icon", label: "Icon" },
+      ] },
+    ],
+  },
+  home_hero_interactive: { label: "Animated homepage hero", fields: [
+    { kind: "url", key: "placementHref", label: "Placement-test link" },
+    { kind: "url", key: "packageHref", label: "Package-builder link" },
+    { kind: "image", key: "teacherPhotoUrl", label: "Teacher photo" },
+  ] },
+  journey: { label: "Student journey", fields: [
+    { kind: "text", key: "steps", label: "Steps", list: true, itemFields: [
+      { kind: "text", key: "icon", label: "Icon" },
+      { kind: "text", key: "title", label: "Title" },
+      { kind: "textarea", key: "body", label: "Body" },
+      { kind: "text", key: "miniIcon", label: "Mini icon" },
+      { kind: "text", key: "mini", label: "Mini metric" },
+    ] },
+  ] },
+  testimonial_scroll: { label: "Testimonials scroll", fields: [
+    { kind: "text", key: "testimonials", label: "Testimonials", list: true, itemFields: [
+      { kind: "text", key: "name", label: "Name" },
+      { kind: "text", key: "from", label: "From" },
+      { kind: "text", key: "outcome", label: "Outcome" },
+      { kind: "textarea", key: "quote", label: "Quote" },
+    ] },
+  ] },
+  course_rail: { label: "Course rail", fields: [
+    { kind: "url", key: "courseHref", label: "Course link" },
+    { kind: "url", key: "packageHref", label: "Package link" },
+  ] },
+  course_finder: {
+    label: "Course finder",
+    fields: [
+      { kind: "text", key: "eyebrow", label: "Eyebrow" },
+      { kind: "textarea", key: "heading", label: "Heading" },
+      { kind: "textarea", key: "lead", label: "Lead" },
+    ],
+  },
+  course_catalogue: {
+    label: "Course catalogue",
+    fields: [
+      { kind: "text", key: "eyebrow", label: "Eyebrow" },
+      { kind: "textarea", key: "heading", label: "Heading" },
+      { kind: "textarea", key: "lead", label: "Lead" },
+    ],
+  },
+  week_plan: {
+    label: "A week on each plan",
+    fields: [
+      { kind: "text", key: "eyebrow", label: "Eyebrow" },
+      { kind: "textarea", key: "heading", label: "Heading" },
+      { kind: "textarea", key: "lead", label: "Lead" },
+    ],
+  },
+  package_teaser: { label: "Package teaser", fields: [
+    { kind: "text", key: "eyebrow", label: "Eyebrow" },
+    { kind: "textarea", key: "heading", label: "Heading" },
+    { kind: "textarea", key: "lead", label: "Lead" },
+  ] },
+  package_builder: { label: "Package builder", fields: [
+    { kind: "select", key: "initialExam", label: "Initial exam", options: ["ielts", "toefl", "oet"] },
+    { kind: "text", key: "initialPack", label: "Initial class count" },
+  ] },
+  package_services: { label: "Package services", fields: [
+    { kind: "text", key: "eyebrow", label: "Eyebrow" },
+    { kind: "textarea", key: "heading", label: "Heading" },
+    { kind: "textarea", key: "lead", label: "Lead" },
+  ] },
+  results_experience: { label: "Results experience", fields: [
+    { kind: "text", key: "certificates", label: "Certificates", list: true, itemFields: [
+      { kind: "text", key: "name", label: "Student" },
+      { kind: "text", key: "overall", label: "Overall band" },
+      { kind: "textarea", key: "turning_point", label: "Turning point" },
+    ] },
+  ] },
+  photo_band: {
+    label: "Photo band",
+    fields: [
+      { kind: "text", key: "columns", label: "Columns" },
+      { kind: "text", key: "items", label: "Photos", list: true, itemFields: [
+        { kind: "image", key: "media_url", label: "Photo" },
+        { kind: "text", key: "placeholder", label: "Placeholder" },
+        { kind: "text", key: "caption", label: "Caption" },
+        { kind: "text", key: "sub", label: "Sub-caption" },
+      ] },
+    ],
+  },
+  package_hero: {
+    label: "Package hero",
+    fields: [
+      { kind: "text", key: "eyebrow", label: "Eyebrow" },
+      { kind: "textarea", key: "heading", label: "Heading" },
+      { kind: "textarea", key: "lead", label: "Lead" },
+      { kind: "text", key: "primary_label", label: "Primary label" },
+      { kind: "text", key: "secondary_label", label: "Secondary label" },
     ],
   },
   auth_page: {

@@ -8,7 +8,10 @@
       "label": "Contact",
       "type": "contact",
       "enabled": true,
-      "animation": { "type": "fade", "delay_ms": 0 },
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
       "props": {
         "eyebrow": "Talk to us",
         "heading": "A free consultation, whatever your <em>current band</em>.",
@@ -22,14 +25,100 @@
         "top_pad": true,
         "form": {
           "fields": [
-            { "key": "name", "label": "Full name", "kind": "text", "placeholder": "Your name", "required": true, "half": true },
-            { "key": "email", "label": "Email", "kind": "email", "placeholder": "you@email.com", "required": true, "half": true },
-            { "key": "country", "label": "Country", "kind": "select", "options": ["India", "Pakistan", "Bangladesh", "Nepal", "Sri Lanka", "China", "Vietnam", "Philippines", "Indonesia", "Thailand", "Nigeria", "Egypt", "Iran", "Uzbekistan", "Brazil", "Colombia", "Türkiye", "Other"], "required": false, "half": true },
-            { "key": "interest", "label": "What do you need?", "kind": "select", "options": ["IELTS Academic", "IELTS General Training", "TOEFL iBT", "PTE Academic", "Duolingo English Test", "OET · medical registration", "General & Spoken English", "Study abroad advice"], "required": false, "half": true },
-            { "key": "band", "label": "Current band", "hint": "if tested", "kind": "text", "placeholder": "e.g. 6.0 — or leave blank", "required": false, "half": true },
-            { "key": "target", "label": "Target", "kind": "text", "placeholder": "e.g. 7.0 overall", "required": false, "half": true },
-            { "key": "phone", "label": "WhatsApp number", "hint": "fastest way to reach you", "kind": "text", "placeholder": "+91 98450 11234", "required": false, "half": false },
-            { "key": "message", "label": "Anything else we should know?", "kind": "textarea", "placeholder": "Which skill worries you, when your deadline is, what you have already tried…", "required": false, "half": false }
+            {
+              "key": "name",
+              "label": "Full name",
+              "kind": "text",
+              "placeholder": "Your name",
+              "required": true,
+              "half": true
+            },
+            {
+              "key": "email",
+              "label": "Email",
+              "kind": "email",
+              "placeholder": "you@email.com",
+              "required": true,
+              "half": true
+            },
+            {
+              "key": "country",
+              "label": "Country",
+              "kind": "select",
+              "options": [
+                "India",
+                "Pakistan",
+                "Bangladesh",
+                "Nepal",
+                "Sri Lanka",
+                "China",
+                "Vietnam",
+                "Philippines",
+                "Indonesia",
+                "Thailand",
+                "Nigeria",
+                "Egypt",
+                "Iran",
+                "Uzbekistan",
+                "Brazil",
+                "Colombia",
+                "Türkiye",
+                "Other"
+              ],
+              "required": false,
+              "half": true
+            },
+            {
+              "key": "interest",
+              "label": "What do you need?",
+              "kind": "select",
+              "options": [
+                "IELTS Academic",
+                "IELTS General Training",
+                "TOEFL iBT",
+                "PTE Academic",
+                "Duolingo English Test",
+                "OET · medical registration",
+                "General & Spoken English",
+                "Study abroad advice"
+              ],
+              "required": false,
+              "half": true
+            },
+            {
+              "key": "band",
+              "label": "Current band",
+              "hint": "if tested",
+              "kind": "text",
+              "placeholder": "e.g. 6.0 — or leave blank",
+              "required": false,
+              "half": true
+            },
+            {
+              "key": "target",
+              "label": "Target",
+              "kind": "text",
+              "placeholder": "e.g. 7.0 overall",
+              "required": false,
+              "half": true
+            },
+            {
+              "key": "phone",
+              "label": "WhatsApp number",
+              "hint": "fastest way to reach you",
+              "kind": "text",
+              "placeholder": "+91 98450 11234",
+              "required": false,
+              "half": false
+            },
+            {
+              "key": "message",
+              "label": "Anything else we should know?",
+              "kind": "textarea",
+              "placeholder": "Which skill worries you, when your deadline is, what you have already tried…",
+              "required": false,
+              "half": false
+            }
           ],
           "submit_label": "Request my free consultation",
           "footnote": "We reply within one working day. No automated sales sequence.",
@@ -37,23 +126,96 @@
             "title": "Thank you — that is with us",
             "body": "Your enquiry has gone straight to our team's WhatsApp. We reply within one working day — or start the conversation yourself right now.",
             "cta_label": "Message us on WhatsApp",
-            "alt_cta": { "label": "Take the placement test", "href": "/login?mode=signup", "icon": "seedling" }
+            "alt_cta": {
+              "label": "Take the placement test",
+              "href": "/login?mode=signup",
+              "icon": "seedling"
+            }
           }
         },
         "details": [
-          { "icon": "envelope", "label": "Email", "value": "hello@bloomielts.com", "href": "mailto:hello@bloomielts.com" },
-          { "icon": "phone", "label": "Phone", "value": "+91 80 4718 2260", "href": "tel:+918047182260" },
-          { "icon": "whatsapp", "label": "WhatsApp", "value": "+91 90080 41720", "href": "#" },
-          { "icon": "instagram", "label": "Instagram", "value": "@bloomielts", "href": "#" }
+          {
+            "icon": "envelope",
+            "label": "Email",
+            "value": "hello@bloomielts.com",
+            "href": "mailto:hello@bloomielts.com"
+          },
+          {
+            "icon": "phone",
+            "label": "Phone",
+            "value": "+91 80 4718 2260",
+            "href": "tel:+918047182260"
+          },
+          {
+            "icon": "whatsapp",
+            "label": "WhatsApp",
+            "value": "+91 90080 41720",
+            "href": "#"
+          },
+          {
+            "icon": "instagram",
+            "label": "Instagram",
+            "value": "@bloomielts",
+            "href": "#"
+          }
         ],
         "hours": [
-          { "days": "Monday – Thursday", "time": "08:00 – 21:00 GMT" },
-          { "days": "Friday", "time": "08:00 – 18:00 GMT" },
-          { "days": "Saturday", "time": "09:00 – 15:00 GMT" },
-          { "days": "Sunday", "time": "Closed · platform always open" }
+          {
+            "days": "Monday – Thursday",
+            "time": "08:00 – 21:00 GMT"
+          },
+          {
+            "days": "Friday",
+            "time": "08:00 – 18:00 GMT"
+          },
+          {
+            "days": "Saturday",
+            "time": "09:00 – 15:00 GMT"
+          },
+          {
+            "days": "Sunday",
+            "time": "Closed · platform always open"
+          }
         ],
         "hours_note": "Live classes and one-to-one sessions run across three time zones — there is almost always a slot in your evening.",
-        "office": { "heading": "Visit us", "photo_slot": "office-photo", "photo_url": "" }
+        "office": {
+          "heading": "Visit us",
+          "photo_slot": "office-photo",
+          "photo_url": ""
+        }
+      }
+    },
+    {
+      "id": "sec_where_next",
+      "label": "Where next",
+      "type": "where_next",
+      "enabled": true,
+      "animation": {
+        "type": "fade",
+        "delay_ms": 0
+      },
+      "props": {
+        "heading": "Where next",
+        "items": [
+          {
+            "title": "Build your own package",
+            "body": "Exam, skills, classes and your tutor — priced line by line.",
+            "href": "/packages#build",
+            "icon": "sliders"
+          },
+          {
+            "title": "All courses",
+            "body": "Intensives, evening cohorts and one-to-one tuition.",
+            "href": "/courses",
+            "icon": "layer-group"
+          },
+          {
+            "title": "About Bloom",
+            "body": "Four cities, one standard.",
+            "href": "/about",
+            "icon": "seedling"
+          }
+        ]
       }
     }
   ]
