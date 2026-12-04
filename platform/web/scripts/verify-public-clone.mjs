@@ -97,6 +97,14 @@ for (const page of pages) {
   const clone = fs.readFileSync(clonePath, "utf8");
   const sameBody = stripChrome(source) === stripChrome(clone);
   if (!sameBody) failures.push(`${page}: non-chrome page markup differs`);
+  const generatedNav = findElement(clone, /<nav\b[^>]*id=["']siteNav["'][^>]*>/i, "nav");
+  if (generatedNav && /href=["'][^"']+\.html(?:[?#][^"']*)?["']/i.test(clone.slice(generatedNav.start, generatedNav.end))) {
+    failures.push(`${page}: generated desktop nav still uses .html links`);
+  }
+  const generatedMob = findElement(clone, /<div\b[^>]*id=["']mob["'][^>]*>/i, "div");
+  if (generatedMob && /href=["'][^"']+\.html(?:[?#][^"']*)?["']/i.test(clone.slice(generatedMob.start, generatedMob.end))) {
+    failures.push(`${page}: generated mobile nav still uses .html links`);
+  }
   const missing = [...new Set(localRefs(clone))].filter((ref) => {
     if (ref === "Bloom.html") return false; // legacy staff-portal link, not a rendered asset
     return !fs.existsSync(path.join(publicRoot, ref));
