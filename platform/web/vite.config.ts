@@ -51,11 +51,21 @@ function publicPrototypeClonePlugin(): Plugin {
       return next();
     }
 
+    // The exact-clone documents use document-relative asset URLs. Once an
+    // article is served at /blog/<slug>, those URLs resolve below /blog/ —
+    // map that one compatibility prefix back onto the real public assets.
+    const blogAsset = pathname.match(/^\/blog\/(.+\..+)$/);
+    if (blogAsset && !blogAsset[1].split("/").includes("..")) {
+      req.url = `/${blogAsset[1]}${url.search}`;
+      return next();
+    }
+
     const blogPost = pathname.match(/^\/blog\/([^/]+)\/?$/);
     if (blogPost) {
-      res.statusCode = 302;
-      res.setHeader("Location", `/blog.html?post=${encodeURIComponent(blogPost[1])}`);
-      res.end();
+      // Clean article URLs serve the same static document directly; the
+      // live-CMS connector reads the slug from the path. Legacy ?post= links
+      // remain supported inside that document.
+      sendCloneHtml(res, "blog.html");
       return;
     }
 

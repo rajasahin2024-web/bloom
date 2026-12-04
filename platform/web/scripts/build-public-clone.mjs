@@ -223,6 +223,17 @@ function applyNavLayoutCss() {
   fs.writeFileSync(file, `${source.trimEnd()}\n\n${navLayoutCss.trimStart()}`);
 }
 
+/* TEC-273: the public blog is the one prototype collection backed by the real
+   platform CMS. The connector is appended in the document head (inside the
+   generated bloom-cms-data.js) so it can canonicalise ?post= links and hide
+   fixture posts before the body scripts render. */
+function appendLiveBlogConnector() {
+  const target = path.join(publicRoot, "bloom-cms-data.js");
+  const connector = fs.readFileSync(path.join(sharedRoot, "blog-live-cms.js"), "utf8").trim();
+  const source = fs.readFileSync(target, "utf8").trimEnd();
+  fs.writeFileSync(target, `${source}\n\n${connector}\n`);
+}
+
 function canonicalise(documentHtml, chrome) {
   let out = documentHtml;
   const sourceNav = findElement(out, /<nav\b[^>]*id=["']siteNav["'][^>]*>/i, "nav");
@@ -264,6 +275,7 @@ function main() {
 
   for (const file of [...cssFiles, ...jsFiles, ...rootAssets]) copyProto(file);
   for (const file of imageAssets) copyProto(path.posix.join("assets", file));
+  appendLiveBlogConnector();
   applyNavLayoutCss();
   adaptPackageCheckout();
 

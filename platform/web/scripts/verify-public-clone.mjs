@@ -123,6 +123,21 @@ for (const required of [
   if (!fs.existsSync(path.join(publicRoot, required))) failures.push(`missing shared asset ${required}`);
 }
 
+/* The generated CMS data asset deliberately carries one platform addition:
+   the live blog connector. Page markup stays exact, but regression-proof the
+   connector so a future regeneration cannot silently revert /blog to fixture
+   or browser-localStorage posts. */
+const generatedCmsDataPath = path.join(publicRoot, "bloom-cms-data.js");
+if (fs.existsSync(generatedCmsDataPath)) {
+  const generatedCmsData = fs.readFileSync(generatedCmsDataPath, "utf8");
+  if (!generatedCmsData.includes("live public blog connector")) {
+    failures.push("bloom-cms-data.js: missing live public blog connector");
+  }
+  if (!generatedCmsData.includes("/api/content/posts")) {
+    failures.push("bloom-cms-data.js: live connector does not use /api/content/posts");
+  }
+}
+
 console.log(rows.join("\n"));
 if (failures.length) {
   console.error(`\nPublic clone verification failed:\n- ${failures.join("\n- ")}`);
