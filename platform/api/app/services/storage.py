@@ -16,7 +16,7 @@ import logging
 import re
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
-from typing import Any, TypeVar
+from typing import Any, TypeVar, cast
 
 import boto3
 from botocore.config import Config as BotoConfig
@@ -321,7 +321,7 @@ def put_object(
 
 
 def get_object(client: Any, bucket: str, key: str) -> dict[str, Any]:
-    return _call(client.get_object, "read object", Bucket=bucket, Key=key)
+    return cast(dict[str, Any], _call(client.get_object, "read object", Bucket=bucket, Key=key))
 
 
 def stream_body(body: Any) -> Iterator[bytes]:
@@ -401,7 +401,7 @@ def is_text_mime(mime: str | None, key: str) -> bool:
 
 def head_object(client: Any, bucket: str, key: str) -> dict[str, Any]:
     """Metadata for one key — StorageError 404 when missing."""
-    return _call(client.head_object, "check object", Bucket=bucket, Key=key)
+    return cast(dict[str, Any], _call(client.head_object, "check object", Bucket=bucket, Key=key))
 
 
 def object_exists(client: Any, bucket: str, key: str) -> bool:
