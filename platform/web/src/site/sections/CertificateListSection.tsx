@@ -16,6 +16,7 @@ interface CertificateListProps {
   heading: string;
   lead?: string;
   items: CertItem[];
+  overall_label?: string;
   /** /results — the 4-up stats strip under the cert grid. */
   stats?: { value: string; label: string }[];
   variant?: "paper" | "dark" | "tight";
@@ -23,7 +24,7 @@ interface CertificateListProps {
 }
 
 export function CertificateListSection({ props }: { props: CertificateListProps }) {
-  const { eyebrow, heading, lead, items, stats, variant = "paper", mid = true } = props;
+  const { eyebrow, heading, lead, items, overall_label, stats, variant = "paper", mid = true } = props;
   return (
     <Section variant={variant} id="certificates">
       <Head eyebrow={eyebrow ?? "Certificates"} heading={heading} lead={lead} mid={mid} />
@@ -34,7 +35,7 @@ export function CertificateListSection({ props }: { props: CertificateListProps 
               <div className="cert-in">
                 <div className="cert-org">{c.org ?? "IELTS · Test Report Form"}</div>
                 <div className="cert-nm">{c.name}</div>
-                <div className="cert-for">Overall Band Score</div>
+                <div className="cert-for">{overall_label ?? "Overall Band Score"}</div>
                 {c.overall && <div className="cert-score">{c.overall}</div>}
                 {c.cefr && <div className="cert-sub">{c.cefr}</div>}
                 <div className="cert-seal">

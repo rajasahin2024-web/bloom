@@ -1061,5 +1061,26 @@ export const prototypeContent = {
   }
 } as const;
 
-export type PrototypeCourse = (typeof prototypeContent.courses)[number];
-export type PrototypeTestimonial = (typeof prototypeContent.testimonials)[number];
+export interface PrototypeCourse {
+  id: string;
+  name: string;
+  tier: string;
+  level: string;
+  weeks: number;
+  price: string;
+  status: string;
+  blurb: string;
+  href?: string;
+}
+
+export interface PrototypeTestimonial {
+  id: string;
+  name: string;
+  from: string;
+  outcome: string;
+  start: number;
+  end: number;
+  status: string;
+  featured: boolean;
+  quote: string;
+}

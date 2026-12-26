@@ -91,7 +91,7 @@ def _cleanup_site_pages() -> Generator[None, None, None]:
     if not _infra_up():
         return
     conn = _pg()
-    for slug in SITE_SLUGS:
+    for slug in [*SITE_SLUGS, "site-chrome"]:
         conn.execute("DELETE FROM cms_pages WHERE slug = %s", (slug,))
     conn.close()
 
@@ -153,6 +153,114 @@ def test_seed_idempotency_preserves_typed_sections(
 
 
 @requires_infra
+def test_page_bundle_returns_page_and_chrome_in_one_payload() -> None:
+    resp = client.get("/api/content/page-bundle/home")
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["page"]["slug"] == "home"
+    assert body["page"]["sections"]
+    assert body["chrome"]["nav"]["brand"]["name"]
+    assert body["chrome"]["footer"]["copyright"]
+    assert body["chrome_page"]["slug"] == "site-chrome"
+    chrome_types = {section["type"] for section in body["chrome_page"]["sections"]}
+    assert {"announcement_bar", "nav", "footer"} <= chrome_types
+
+
+@requires_infra
+def test_site_chrome_database_edits_drive_public_chrome(db_session: object) -> None:
+    row = _ensure_page(db_session, "site-chrome")  # type: ignore[arg-type]
+    sections = [dict(section) for section in row.sections]  # type: ignore[attr-defined]
+    for section in sections:
+        if section["type"] == "nav":
+            section["props"] = {
+                **section["props"],
+                "brand": {**section["props"]["brand"], "name": "Edited Bloom"},
+            }
+        if section["type"] == "announcement_bar":
+            section["enabled"] = False
+            section["props"] = {**section["props"], "text": "Edited announcement"}
+    row.sections = sections  # type: ignore[attr-defined]
+    db_session.commit()  # type: ignore[attr-defined]
+
+    resp = client.get("/api/content/site-chrome")
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["nav"]["brand"]["name"] == "Edited Bloom"
+    assert resp.json()["banner"]["text"] == "Edited announcement"
+    assert resp.json()["banner"]["on"] is False
+
+    bundle = client.get("/api/content/page-bundle/home")
+    assert bundle.status_code == 200, bundle.text
+    assert bundle.json()["chrome"]["nav"]["brand"]["name"] == "Edited Bloom"
+    assert bundle.json()["chrome"]["banner"]["on"] is False
+
+
+@requires_infra
+def test_seed_merge_fills_new_interactive_props_without_overwriting_edits(
+    db_session: object,
+) -> None:
+    row = CmsPage(
+        slug="home",
+        title="Home",
+        status=CmsStatus.published,
+        sections=[
+            {
+                "id": "hero",
+                "label": "Hero",
+                "type": "home_hero_interactive",
+                "enabled": True,
+                "animation": None,
+                "props": {"headingStart": "Admin edited heading"},
+            }
+        ],
+    )
+    db_session.add(row)  # type: ignore[attr-defined]
+    db_session.commit()  # type: ignore[attr-defined]
+
+    _ensure_home_page(db_session)
+    db_session.refresh(row)  # type: ignore[attr-defined]
+    props = row.sections[0]["props"]
+    assert props["headingStart"] == "Admin edited heading"
+    assert props["rotatingPhrases"]
+    assert props["teacherPhotoUrl"]
+
+
+@requires_infra
+def test_seed_merge_fills_nested_editor_keys_without_overwriting_edits(
+    db_session: object,
+) -> None:
+    row = CmsPage(
+        slug="home",
+        title="Home",
+        status=CmsStatus.published,
+        sections=[
+            {
+                "id": "sec_difference",
+                "label": "Difference",
+                "type": "rich_block",
+                "enabled": True,
+                "animation": None,
+                "props": {
+                    "side": {
+                        "kind": "feedback",
+                        "wrong": "Admin edited sentence",
+                    }
+                },
+            }
+        ],
+    )
+    db_session.add(row)  # type: ignore[attr-defined]
+    db_session.commit()  # type: ignore[attr-defined]
+
+    _ensure_home_page(db_session)
+    db_session.refresh(row)  # type: ignore[attr-defined]
+    side = row.sections[0]["props"]["side"]
+    assert side["wrong"] == "Admin edited sentence"
+    assert side["wrong_label"] == "What you wrote"
+    assert side["bands_label"] == "Your bands"
+    assert side["bands"]
+
+
+@requires_infra
 def test_ensure_home_page_reseeds_old_html_format(
     db_session: object,
 ) -> None:
@@ -180,6 +288,17 @@ def test_seed_file_has_typed_sections() -> None:
     assert section_schemas.is_typed_section(seed["sections"][0]) is True
     errors = section_schemas.validate_sections(seed["sections"])
     assert errors == []
+    interactive = {
+        section["id"]: section
+        for section in seed["sections"]
+        if section["type"]
+        in {"home_hero_interactive", "journey", "testimonial_scroll", "course_rail"}
+    }
+    assert interactive["hero"]["props"]["rotatingPhrases"]
+    assert interactive["hero"]["props"]["teacherPhotoUrl"]
+    assert interactive["sec_journey"]["props"]["steps"]
+    assert interactive["sec_stories_scroll"]["props"]["testimonials"]
+    assert interactive["sec_course_rail"]["props"]["courses"]
 
 
 def test_seed_home_has_no_nav_footer_sections() -> None:
@@ -201,7 +320,17 @@ def test_site_chrome_seed_loads() -> None:
     assert chrome["footer"]["columns"]
     assert chrome["footer"]["copyright"]
 
+    editable_path = Path(__file__).resolve().parents[1] / "seed" / "site_chrome_sections.json"
+    editable = json.loads(editable_path.read_text(encoding="utf-8"))
+    assert {section["type"] for section in editable["sections"]} == {
+        "announcement_bar",
+        "nav",
+        "footer",
+    }
+    assert section_schemas.validate_sections(editable["sections"]) == []
 
+
+@requires_infra
 def test_get_site_chrome_endpoint() -> None:
     resp = client.get("/api/content/site-chrome")
     assert resp.status_code == 200, resp.text

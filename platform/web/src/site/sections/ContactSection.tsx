@@ -404,7 +404,7 @@ export function ContactSection({ props }: { props: ContactProps }) {
     <Section id="contact">
       <div className="band rv">
         <div className="eb" style={{ justifyContent: "center", color: "var(--leaf-300)" }}>
-          Start here
+          {props.eyebrow ?? "Start here"}
         </div>
         <h2 style={{ maxWidth: 640, margin: "0 auto" }}><Inline text={heading} /></h2>
         {body && (

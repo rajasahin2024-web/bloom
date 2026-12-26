@@ -1,9 +1,9 @@
-"""CMS media service — base64 data-URL uploads for the site builder.
+"""CMS media service — optimized image uploads for the site builder.
 
-Generalises the ``_save_image`` pattern from the setup/settings services
-into a reusable upload + delete pair backed by the ``cms_media`` table.
-Files land under ``uploads/cms/<uuid>.<ext>`` and are served from
-``/uploads/cms/<uuid>.<ext>`` (the static mount in ``main.py``).
+Uploads arrive as PNG/JPEG/WebP data URLs, are decoded and normalized
+server-side to WebP, then stored only in the configured bucket. Legacy
+``uploads/cms/`` rows remain servable for backwards compatibility, but new
+uploads never fall back to local disk.
 """
 
 from __future__ import annotations
@@ -12,8 +12,10 @@ import base64
 import logging
 import re
 import uuid
+from io import BytesIO
 from pathlib import Path
 
+from PIL import Image, ImageOps
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -26,8 +28,9 @@ logger = logging.getLogger(__name__)
 _IMAGE_DATA_URL = re.compile(
     r"^data:image/(png|jpeg|webp);base64,(?P<data>.+)$", re.S
 )
-_IMAGE_EXT = {"png": "png", "jpeg": "jpg", "webp": "webp"}
-_IMAGE_MAX_BYTES = 512 * 1024
+_IMAGE_INPUT_MAX_BYTES = 8 * 1024 * 1024
+_WEBP_MAX_BYTES = 512 * 1024
+_WEBP_MAX_DIMENSION = 1800
 
 # MIME types the public serve endpoint will ever emit — a stored row whose
 # mime_type is anything else is served as application/octet-stream (and the
@@ -57,27 +60,29 @@ def save_cms_media(
     if not match:
         raise ValueError("image must be a PNG, JPEG or WebP data URL")
     raw = base64.b64decode(match.group("data"), validate=True)
-    if len(raw) > _IMAGE_MAX_BYTES:
-        raise ValueError("image must be 512KB or smaller")
+    if len(raw) > _IMAGE_INPUT_MAX_BYTES:
+        raise ValueError("source image must be 8MB or smaller")
 
-    ext = _IMAGE_EXT[match.group(1)]
+    try:
+        webp = _convert_to_webp(raw)
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError("image could not be decoded") from exc
+
     stem = uuid.uuid4().hex
-    # Caller-supplied mime_type is only honoured when it's a servable image
-    # type — anything else falls back to the type implied by the data URL.
-    detected_mime = (
-        mime_type
-        if mime_type in ALLOWED_MIME_TYPES
-        else f"image/{match.group(1)}"
-    )
+    # Every CMS upload is normalised server-side to optimized WebP. The input
+    # may be PNG/JPEG/WebP; the stored object and servable MIME are always WebP.
+    detected_mime = "image/webp"
 
-    storage_key, url = _store_bytes(db, stem, ext, raw, detected_mime)
+    storage_key, url = _store_bytes(db, stem, "webp", webp, detected_mime)
 
     row = CmsMedia(
         storage_key=storage_key,
         url=url,
         filename=filename,
         mime_type=detected_mime,
-        size_bytes=len(raw),
+        size_bytes=len(webp),
         uploaded_by_id=user_id,
     )
     db.add(row)
@@ -86,34 +91,67 @@ def save_cms_media(
     return row
 
 
+def _convert_to_webp(raw: bytes) -> bytes:
+    """Decode a source image and return an optimized WebP under the media cap.
+
+    EXIF orientation is applied, very large bitmaps are resized to a web-sized
+    bounding box, and quality/dimensions are stepped down until the encoded
+    bytes fit the CMS media budget. Failure is explicit — there is no silent
+    uncompressed passthrough.
+    """
+    with Image.open(BytesIO(raw)) as source:
+        image = ImageOps.exif_transpose(source)
+        if image.mode not in ("RGB", "RGBA"):
+            has_alpha = "A" in image.getbands() or "transparency" in image.info
+            image = image.convert("RGBA" if has_alpha else "RGB")
+        else:
+            image = image.copy()
+
+    resample = getattr(Image, "Resampling", Image).LANCZOS
+    image.thumbnail((_WEBP_MAX_DIMENSION, _WEBP_MAX_DIMENSION), resample)
+    scales = (1.0, 0.85, 0.7, 0.55, 0.4)
+    qualities = (84, 78, 70, 62, 52)
+    best: bytes | None = None
+    for scale in scales:
+        working = image
+        if scale != 1.0:
+            size = (
+                max(1, round(image.width * scale)),
+                max(1, round(image.height * scale)),
+            )
+            working = image.resize(size, resample)
+        for quality in qualities:
+            out = BytesIO()
+            working.save(out, format="WEBP", quality=quality, method=6)
+            encoded = out.getvalue()
+            if best is None or len(encoded) < len(best):
+                best = encoded
+            if len(encoded) <= _WEBP_MAX_BYTES:
+                return encoded
+    raise ValueError("image could not be optimized to 512KB or smaller")
+
+
 def _store_bytes(
     db: Session, stem: str, ext: str, raw: bytes, mime: str
 ) -> tuple[str, str]:
-    """Persist bytes to R2 when active, else local disk; return (key, url).
+    """Persist bytes to the configured bucket; return (key, url).
 
-    R2 failures degrade to the local path so an upload never dies on a
-    storage outage — the row URL always reflects where the bytes went.
+    Bucket storage is mandatory for CMS media. There is deliberately no local
+    disk fallback: when R2 is disabled, unconfigured or unreachable, the upload
+    fails loudly so the admin can fix the storage settings instead of silently
+    splitting media across two backends.
     """
     cfg = storage_service.resolve_config(db)
-    if cfg.active:
-        key = f"{cfg.prefix_media}{stem}.{ext}"
-        try:
-            storage_service.put_object(
-                storage_service.get_client(cfg), cfg.bucket, key, raw, mime
-            )
-            return key, f"/api/media/serve/{key}"
-        except storage_service.StorageError as exc:
-            # exc.detail is already sanitised — never log the chained
-            # ClientError, it can carry raw AWS internals / key ids.
-            logger.warning(
-                "R2 PutObject failed (%s) — falling back to local disk",
-                exc.detail,
-            )
-    storage_key = f"{_UPLOAD_SUBDIR}/{stem}.{ext}"
-    dest = setup_service.UPLOADS_DIR / _UPLOAD_SUBDIR
-    dest.mkdir(parents=True, exist_ok=True)
-    (dest / f"{stem}.{ext}").write_bytes(raw)
-    return storage_key, f"/uploads/{storage_key}"
+    if not cfg.active:
+        raise storage_service.StorageError(
+            "bucket storage is not configured — enable R2 storage before uploading images",
+            503,
+        )
+    key = f"{cfg.prefix_media}{stem}.{ext}"
+    storage_service.put_object(
+        storage_service.get_client(cfg), cfg.bucket, key, raw, mime
+    )
+    return key, f"/api/media/serve/{key}"
 
 
 def _resolve_upload(storage_key: str) -> Path | None:

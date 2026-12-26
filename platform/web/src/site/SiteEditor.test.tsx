@@ -74,7 +74,7 @@ describe("SiteEditor", () => {
     const input = screen.getByDisplayValue("Old badge");
     fireEvent.change(input, { target: { value: "New badge" } });
 
-    const saveBtn = screen.getByText("Save");
+    const saveBtn = screen.getAllByText("Save changes")[0];
     fireEvent.click(saveBtn);
 
     await waitFor(() => {
@@ -96,7 +96,7 @@ describe("SiteEditor", () => {
         onDelete={onDelete}
       />,
     );
-    fireEvent.click(screen.getByText("Delete section"));
+    fireEvent.click(screen.getByText("Delete"));
     expect(onDelete).toHaveBeenCalledTimes(1);
   });
 
@@ -123,7 +123,7 @@ describe("SiteEditor", () => {
     const removeBtns = screen.getAllByText("✕");
     fireEvent.click(removeBtns[0]);
 
-    const saveBtn = screen.getByText("Save");
+    const saveBtn = screen.getAllByText("Save changes")[0];
     fireEvent.click(saveBtn);
 
     await waitFor(() => {
@@ -132,6 +132,48 @@ describe("SiteEditor", () => {
     const saved = onSave.mock.calls[0][0] as SiteSection;
     // started with 2, added 1 (→3), removed 1 (→2)
     expect(saved.props.items).toHaveLength(2);
+  });
+
+
+
+  it("creates missing nested groups when an image upload completes", async () => {
+    const onSave = vi.fn();
+    const navSection: SiteSection = {
+      id: "nav-empty",
+      label: "Navigation",
+      type: "nav",
+      enabled: true,
+      animation: null,
+      props: {},
+    };
+    render(
+      <SiteEditor
+        section={navSection}
+        token="tok"
+        onSave={onSave}
+        onClose={vi.fn()}
+        onDelete={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getAllByText("Replace image")[0]);
+    const input = document.querySelector('input[type="file"]');
+    expect(input).toBeTruthy();
+    fireEvent.change(input as HTMLInputElement, {
+      target: { files: [new File(["png"], "logo.png", { type: "image/png" })] },
+    });
+
+    await waitFor(() => {
+      expect(document.querySelector("img.site-edit-thumb")?.getAttribute("src")).toBe(
+        "https://cdn.test/img.png",
+      );
+    });
+    fireEvent.click(screen.getAllByText("Save changes")[0]);
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    const saved = onSave.mock.calls[0][0] as SiteSection;
+    expect((saved.props.brand as { logo_url?: string }).logo_url).toBe(
+      "https://cdn.test/img.png",
+    );
   });
 
   it("close calls onClose", () => {
@@ -145,7 +187,7 @@ describe("SiteEditor", () => {
         onDelete={vi.fn()}
       />,
     );
-    fireEvent.click(screen.getByText("Close"));
+    fireEvent.click(screen.getAllByText("Cancel")[0]);
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

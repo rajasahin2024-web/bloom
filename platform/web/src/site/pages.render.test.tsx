@@ -12,6 +12,7 @@ import { SECTION_REGISTRY } from "./sections/registry";
 import type { SiteSection } from "./sections/types";
 
 const SEED_DIR = resolve(__dirname, "../../../api/app/seed");
+const homeSeed = JSON.parse(readFileSync(resolve(SEED_DIR, "home_sections.json"), "utf-8"));
 const ieltsSeed = JSON.parse(readFileSync(resolve(SEED_DIR, "ielts_sections.json"), "utf-8"));
 const platformSeed = JSON.parse(
   readFileSync(resolve(SEED_DIR, "platform_sections.json"), "utf-8"),
@@ -29,6 +30,20 @@ function page(seed: { sections: SiteSection[] }) {
   );
   return { container, text: container.textContent ?? "" };
 }
+
+
+describe("/home seed render", () => {
+  it("renders the editable interactive sections with their seeded content", () => {
+    const { container, text } = page(homeSeed);
+    expect(container.querySelector("header.hx")).toBeTruthy();
+    expect(container.querySelectorAll(".jr-track .jr-st")).toHaveLength(4);
+    expect(container.querySelectorAll(".tst-stage .tst-c").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(".crl-track .crl-c").length).toBeGreaterThan(1);
+    expect(text).toContain("From your first class to your");
+    expect(text).toContain("boarding gate");
+    expect(text).toContain("IELTS Academic");
+  });
+});
 
 describe("/ielts seed render", () => {
   it("exam-format data table", () => {

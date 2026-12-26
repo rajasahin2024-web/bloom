@@ -51,27 +51,86 @@ _PAGE_SEEDS = {
     "privacy": "privacy_sections.json",
     "terms": "terms_sections.json",
     "404": "404_sections.json",
+    # Shared banner/navigation/footer are CMS content too, stored once on a
+    # hidden page rather than duplicated into every page row.
+    "site-chrome": "site_chrome_sections.json",
 }
+
+
+def _merge_missing_seed_values(existing: Any, seeded: Any) -> bool:
+    """Fill newly introduced seed keys without overwriting admin edits.
+
+    Objects merge recursively. Equal-length object lists merge item-by-item,
+    but items are never appended or replaced: removing/reordering content is an
+    editorial decision the seeder must not undo.
+    """
+    if not isinstance(existing, dict) or not isinstance(seeded, dict):
+        return False
+    changed = False
+    for key, seed_value in seeded.items():
+        if key not in existing:
+            existing[key] = seed_value
+            changed = True
+            continue
+        existing_value = existing[key]
+        if isinstance(existing_value, dict) and isinstance(seed_value, dict):
+            changed = _merge_missing_seed_values(existing_value, seed_value) or changed
+        elif (
+            isinstance(existing_value, list)
+            and isinstance(seed_value, list)
+            and len(existing_value) == len(seed_value)
+        ):
+            for existing_item, seed_item in zip(existing_value, seed_value, strict=True):
+                if isinstance(existing_item, dict) and isinstance(seed_item, dict):
+                    changed = _merge_missing_seed_values(existing_item, seed_item) or changed
+    return changed
 
 
 def _ensure_page(db: Session, slug: str) -> CmsPage | None:
     """Seed a site page from its bundled prototype export — idempotent.
 
-    Runs once when the row is absent or still carries old html-string sections
-    (no ``props`` key); admins edit the persisted row afterwards. Typed
-    sections are left untouched so admin edits survive re-seeds.
+    Runs when the row is absent or still carries old html-string sections
+    (no ``props`` key); admins edit the persisted row afterwards. For typed
+    rows, newly introduced seed keys are merged in without overwriting any
+    existing admin value.
     """
     seed_name = _PAGE_SEEDS.get(slug)
     if seed_name is None:
         return db.scalar(select(CmsPage).where(CmsPage.slug == slug))
     row = db.scalar(select(CmsPage).where(CmsPage.slug == slug))
-    if row is not None and row.sections and section_schemas.is_typed_section(
-        row.sections[0]
-    ):
-        return row
     try:
         seed = json.loads((_SEED_DIR / seed_name).read_text(encoding="utf-8"))
     except OSError:
+        return row
+    if row is not None and row.sections and section_schemas.is_typed_section(
+        row.sections[0]
+    ):
+        # Typed rows are authoritative, but newly introduced interactive-section
+        # content keys must still reach databases seeded before those sections
+        # became editable. Fill missing keys only; every admin-edited value wins.
+        seed_by_id = {
+            item.get("id"): item for item in seed.get("sections", []) if isinstance(item, dict)
+        }
+        changed = False
+        merged_sections: list[dict[str, Any]] = []
+        for existing in row.sections:
+            if not isinstance(existing, dict):
+                merged_sections.append(existing)
+                continue
+            seeded = seed_by_id.get(existing.get("id"))
+            if not seeded or seeded.get("type") != existing.get("type"):
+                merged_sections.append(existing)
+                continue
+            props = dict(existing.get("props") or {})
+            if _merge_missing_seed_values(props, seeded.get("props") or {}):
+                changed = True
+            updated = dict(existing)
+            updated["props"] = props
+            merged_sections.append(updated)
+        if changed:
+            row.sections = merged_sections
+            db.commit()
+            db.refresh(row)
         return row
     if row is None:
         row = CmsPage(
@@ -89,26 +148,25 @@ def _ensure_page(db: Session, slug: str) -> CmsPage | None:
 
 
 
-@router.get("/pages/{slug}", response_model=CmsPageOut)
-def get_page_by_slug(slug: str, db: Session = Depends(get_db)) -> CmsPageOut:
-    if slug in _PAGE_SEEDS:
-        _ensure_page(db, slug)
-    page = db.scalar(
+def _published_page(db: Session, slug: str) -> CmsPage | None:
+    """Return a published page, reusing the row loaded by seed maintenance."""
+    row = _ensure_page(db, slug) if slug in _PAGE_SEEDS else None
+    if row is not None and row.status == CmsStatus.published:
+        return row
+    return db.scalar(
         select(CmsPage).where(CmsPage.slug == slug, CmsPage.status == CmsStatus.published)
     )
+
+
+@router.get("/pages/{slug}", response_model=CmsPageOut)
+def get_page_by_slug(slug: str, db: Session = Depends(get_db)) -> CmsPageOut:
+    page = _published_page(db, slug)
     if page is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Page not found")
     return CmsPageOut.model_validate(page)
 
 
-@router.get("/site-chrome")
-def get_site_chrome() -> dict[str, Any]:
-    """Shared site chrome (navbar + footer) for the common layout.
-
-    Public, unauthenticated, no DB row — the chrome is a bundled JSON seed so
-    every site page renders the same Navbar/Footer without each CMS page
-    having to repeat nav/footer sections. Admins edit the seed file directly.
-    """
+def _read_site_chrome_seed() -> dict[str, Any]:
     try:
         data: dict[str, Any] = json.loads(_SEED_CHROME.read_text(encoding="utf-8"))
         return data
@@ -117,6 +175,80 @@ def get_site_chrome() -> dict[str, Any]:
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Site chrome seed missing",
         ) from exc
+
+
+def _chrome_from_sections(
+    sections: list[dict[str, Any]] | None, fallback: dict[str, Any]
+) -> dict[str, Any]:
+    """Project the hidden chrome page's typed sections into the public shape.
+
+    Database values are authoritative; the bundled seed only fills a missing
+    or malformed section so first paint can never lose the shell.
+    """
+    chrome = json.loads(json.dumps(fallback))
+    for section in sections or []:
+        if not isinstance(section, dict):
+            continue
+        props = section.get("props")
+        if not isinstance(props, dict):
+            continue
+        stype = section.get("type")
+        if stype == "nav":
+            chrome["nav"] = {**chrome.get("nav", {}), **props}
+        elif stype == "footer":
+            chrome["footer"] = {**chrome.get("footer", {}), **props}
+        elif stype == "announcement_bar":
+            chrome["banner"] = {
+                **chrome.get("banner", {}),
+                **props,
+                "on": bool(section.get("enabled")),
+            }
+    return chrome
+
+
+def _get_site_chrome(db: Session) -> tuple[dict[str, Any], CmsPage | None]:
+    fallback = _read_site_chrome_seed()
+    row = _ensure_page(db, "site-chrome")
+    if row is not None and row.status == CmsStatus.published:
+        return _chrome_from_sections(row.sections, fallback), row
+    return fallback, None
+
+
+@router.get("/site-chrome")
+def get_site_chrome(db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Shared editable site chrome (banner, navbar and footer).
+
+    The content lives once in the hidden ``site-chrome`` CMS page, so admins
+    can edit every shell element from the home page without duplicating the
+    data into every page row. The bundled seed is only an initial/degraded
+    fallback.
+    """
+    chrome, _row = _get_site_chrome(db)
+    return chrome
+
+
+@router.get("/page-bundle/{slug}")
+def get_page_bundle(slug: str, db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Published page plus shared chrome in one response.
+
+    The public home page is animation-heavy; booting it with this aggregate
+    avoids parallel content/chrome requests and keeps first paint dependent
+    on a single asynchronous API operation. The payload remains the same two
+    documents — no denormalised tables or duplicated CMS storage.
+    """
+    page = _published_page(db, slug)
+    if page is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Page not found")
+    chrome, chrome_page = _get_site_chrome(db)
+    return {
+        "page": CmsPageOut.model_validate(page).model_dump(mode="json"),
+        "chrome": chrome,
+        "chrome_page": (
+            CmsPageOut.model_validate(chrome_page).model_dump(mode="json")
+            if chrome_page is not None
+            else None
+        ),
+    }
 
 
 _POST_LOAD = (

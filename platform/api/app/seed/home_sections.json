@@ -12,7 +12,311 @@
         "type": "fade",
         "delay_ms": 0
       },
-      "props": {}
+      "props": {
+        "placementHref": "/login?mode=signup",
+        "packageHref": "/packages",
+        "teacherPhotoUrl": "/site/staff-em.webp",
+        "brandLogoUrl": "/assets/bloom-mark.png",
+        "liveBadgeText": "Live classes running now · 4 time zones",
+        "liveTagText": "LIVE",
+        "headingStart": "From your first class to your",
+        "lead": "Bloom is an English school and a study platform in one — examiner-led live classes, one-to-one tutors, mock interviews, and a team that takes you all the way to the university and the flight.",
+        "placementLabel": "Take the free placement test",
+        "packageLabel": "Build your package",
+        "teacherName": "Dr. Elena Marchetti",
+        "teacherPhotoAlt": "Dr. Elena Marchetti teaching",
+        "liveClassTitle": "Writing Task 2 masterclass · 24 students",
+        "bandCardLabel": "Estimated band",
+        "ticketBrandLabel": "Bloom · Boarding pass",
+        "originCode": "IXU",
+        "originCity": "Chh. Sambhajinagar",
+        "passengerName": "P. SHARMA",
+        "passengerLabel": "Passenger",
+        "ticketBandLabel": "Band",
+        "seatLabel": "Seat",
+        "programmeLabel": "Programme",
+        "interviewTitle": "Mock interview · Part 2",
+        "interviewerLine": "Michael Chen is listening",
+        "cueCardLabel": "Cue card",
+        "recordingText": "Recording · fluency, vocabulary, grammar, pronunciation",
+        "joinerOverflowLabel": "+21",
+        "rotatingPhrases": [
+          "boarding gate.",
+          "Band 7.5.",
+          "visa interview.",
+          "dream university."
+        ],
+        "heroStats": [
+          {
+            "to": 2840,
+            "decimals": 0,
+            "prefix": "",
+            "suffix": "",
+            "label": "students taught"
+          },
+          {
+            "to": 1.4,
+            "decimals": 1,
+            "prefix": "+",
+            "suffix": "",
+            "label": "average band gain"
+          },
+          {
+            "to": 340,
+            "decimals": 0,
+            "prefix": "",
+            "suffix": "",
+            "label": "placements abroad"
+          },
+          {
+            "to": 96,
+            "decimals": 0,
+            "prefix": "",
+            "suffix": "%",
+            "label": "visa approval"
+          }
+        ],
+        "liveTiles": [
+          {
+            "initials": "FA",
+            "name": "Fatima",
+            "color": "#3899d4"
+          },
+          {
+            "initials": "LC",
+            "name": "Li Chen",
+            "color": "#7a5cd6"
+          },
+          {
+            "initials": "YD",
+            "name": "Yusuf",
+            "color": "#ef6a5a"
+          },
+          {
+            "initials": "PS",
+            "name": "Priya",
+            "color": "#f0a13a"
+          }
+        ],
+        "chatMessageSources": [
+          {
+            "author": "Fatima · Dhaka",
+            "text": "Can I use “whereas” to open the second paragraph?",
+            "teacher": false
+          },
+          {
+            "author": "Dr. Elena",
+            "text": "Yes — and it signals the contrast the examiner wants to see.",
+            "teacher": true
+          },
+          {
+            "author": "Li Chen · Shanghai",
+            "text": "My Task Response went 6.0 → 7.0 on the last essay!",
+            "teacher": false
+          },
+          {
+            "author": "Yusuf · Istanbul",
+            "text": "Is “a number of” singular or plural?",
+            "teacher": false
+          },
+          {
+            "author": "Dr. Elena",
+            "text": "Plural verb: “a number of students are…”",
+            "teacher": true
+          },
+          {
+            "author": "Priya · Delhi",
+            "text": "Uploading my rewrite now",
+            "teacher": false
+          },
+          {
+            "author": "Aisha · Lahore",
+            "text": "The paraphrase trick finally makes sense",
+            "teacher": false
+          },
+          {
+            "author": "Dr. Elena",
+            "text": "Two developed ideas beat four listed ones. Every time.",
+            "teacher": true
+          }
+        ],
+        "reactionSources": [
+          {
+            "icon": "fa-heart",
+            "color": "#ef6a5a"
+          },
+          {
+            "icon": "fa-hands-clapping",
+            "color": "#f0a13a"
+          },
+          {
+            "icon": "fa-thumbs-up",
+            "color": "#7fba7c"
+          },
+          {
+            "icon": "fa-star",
+            "color": "#f0a13a"
+          },
+          {
+            "icon": "fa-fire",
+            "color": "#ef6a5a"
+          }
+        ],
+        "tickets": [
+          {
+            "code": "MAN",
+            "city": "Manchester",
+            "course": "MSc Data Science",
+            "band": "7.5",
+            "seat": "7A"
+          },
+          {
+            "code": "YYZ",
+            "city": "Toronto",
+            "course": "MA Economics",
+            "band": "7.0",
+            "seat": "12C"
+          },
+          {
+            "code": "SYD",
+            "city": "Sydney",
+            "course": "MEng Civil",
+            "band": "7.5",
+            "seat": "3F"
+          },
+          {
+            "code": "MXP",
+            "city": "Milan",
+            "course": "MSc Finance",
+            "band": "7.0",
+            "seat": "9B"
+          },
+          {
+            "code": "LHR",
+            "city": "London",
+            "course": "MSc Public Health",
+            "band": "7.5",
+            "seat": "1A"
+          },
+          {
+            "code": "DUB",
+            "city": "Dublin",
+            "course": "MSc Computer Science",
+            "band": "7.0",
+            "seat": "14D"
+          }
+        ],
+        "cueCards": [
+          "Describe a teacher who changed the way you think.",
+          "Describe a journey you would like to make.",
+          "Describe a skill you learned outside school.",
+          "Describe a time you had to speak in public."
+        ],
+        "bandValues": [
+          6,
+          6.5,
+          7,
+          7.5
+        ],
+        "joiners": [
+          {
+            "name": "Fatima",
+            "place": "Dhaka",
+            "action": "joined the Writing masterclass"
+          },
+          {
+            "name": "Nguyen",
+            "place": "Hanoi",
+            "action": "booked a 1-to-1 with Michael"
+          },
+          {
+            "name": "Rahul",
+            "place": "Pune",
+            "action": "scored Band 7.0 on a mock"
+          },
+          {
+            "name": "Aisha",
+            "place": "Lahore",
+            "action": "got her NMC registration"
+          },
+          {
+            "name": "Omar",
+            "place": "Karachi",
+            "action": "received a Toronto offer"
+          },
+          {
+            "name": "Mei",
+            "place": "Shanghai",
+            "action": "started an OET package"
+          }
+        ],
+        "joinerAvatars": [
+          {
+            "label": "FA",
+            "color": "#3899d4"
+          },
+          {
+            "label": "NT",
+            "color": "#7a5cd6"
+          },
+          {
+            "label": "RV",
+            "color": "#ef6a5a"
+          }
+        ],
+        "marqueeDestinations": [
+          {
+            "city": "Manchester",
+            "code": "MAN",
+            "requirement": "IELTS 6.5"
+          },
+          {
+            "city": "Toronto",
+            "code": "YYZ",
+            "requirement": "IELTS 7.0"
+          },
+          {
+            "city": "Sydney",
+            "code": "SYD",
+            "requirement": "IELTS 6.5"
+          },
+          {
+            "city": "London",
+            "code": "LHR",
+            "requirement": "IELTS 7.0"
+          },
+          {
+            "city": "Delft",
+            "code": "AMS",
+            "requirement": "IELTS 6.5"
+          },
+          {
+            "city": "Dublin",
+            "code": "DUB",
+            "requirement": "IELTS 6.5"
+          },
+          {
+            "city": "Milan",
+            "code": "MXP",
+            "requirement": "IMAT · B2"
+          },
+          {
+            "city": "Melbourne",
+            "code": "MEL",
+            "requirement": "IELTS 6.5"
+          },
+          {
+            "city": "Aachen",
+            "code": "DUS",
+            "requirement": "IELTS 6.5"
+          },
+          {
+            "city": "NHS · UK",
+            "code": "GMC",
+            "requirement": "OET B"
+          }
+        ]
+      }
     },
     {
       "id": "sec_stats",
@@ -73,7 +377,43 @@
         "type": "fade",
         "delay_ms": 0
       },
-      "props": {}
+      "props": {
+        "eyebrow": "Your journey",
+        "headingStart": "From the classroom to the",
+        "headingEmphasis": "boarding gate",
+        "headingEnd": ".",
+        "lead": "Four stages, one team. Scroll and watch the route fill in.",
+        "steps": [
+          {
+            "icon": "fa-seedling",
+            "title": "Placement test",
+            "body": "Twenty-five minutes for an honest CEFR level and a band for each skill.",
+            "miniIcon": "fa-chart-simple",
+            "mini": "Band 6.0 · target 7.5 · 18 weeks"
+          },
+          {
+            "icon": "fa-chalkboard-user",
+            "title": "Live classroom & tutors",
+            "body": "Examiner-led live classes plus one-to-one sessions on your weakest skill.",
+            "miniIcon": "fa-video",
+            "mini": "3 live classes · 1-to-1 every Thursday"
+          },
+          {
+            "icon": "fa-microphone-lines",
+            "title": "Mocks & interviews",
+            "body": "Full mock exams, speaking interviews and visa interview rehearsal.",
+            "miniIcon": "fa-stopwatch",
+            "mini": "Mock 4 · Band 7.5 · ready to book"
+          },
+          {
+            "icon": "fa-plane-departure",
+            "title": "Boarding gate",
+            "body": "Applications, visa and arrival through FMA Overseas — 96% visa approval.",
+            "miniIcon": "fa-ticket",
+            "mini": "IXU → MAN · MSc · Sept intake"
+          }
+        ]
+      }
     },
     {
       "id": "sec_what",
@@ -302,7 +642,10 @@
               "pct": 66,
               "tone": "coral"
             }
-          ]
+          ],
+          "wrong_label": "What you wrote",
+          "why_label": "Why:",
+          "bands_label": "Your bands"
         },
         "pad_top": 38
       }
@@ -372,7 +715,51 @@
           "label": "Open the live portal",
           "href": "/login"
         },
-        "eyebrow": "Inside the student portal"
+        "eyebrow": "Inside the student portal",
+        "tabs": [
+          {
+            "key": "dash",
+            "icon": "house",
+            "title": "Your dashboard",
+            "body": "Estimated band, days to your test, today's four study blocks and your streak — the first thing you see.",
+            "url": "bloomielts.com/portal/dashboard",
+            "image_url": ""
+          },
+          {
+            "key": "write",
+            "icon": "pen-nib",
+            "title": "Writing Lab",
+            "body": "Submit an essay, get a band on all four criteria, every error corrected and a model answer to compare against.",
+            "url": "bloomielts.com/portal/writing-lab",
+            "image_url": ""
+          },
+          {
+            "key": "speak",
+            "icon": "microphone",
+            "title": "Speaking Lab",
+            "body": "Real cue cards, a one-minute prep timer, recording, then fluency, vocabulary, grammar and pronunciation scored separately.",
+            "url": "bloomielts.com/portal/speaking-lab",
+            "image_url": ""
+          },
+          {
+            "key": "school",
+            "icon": "graduation-cap",
+            "title": "The School",
+            "body": "Class notes, PDFs, audio drills and video lectures, filed under the exact part of the exam they belong to.",
+            "url": "bloomielts.com/portal/school",
+            "image_url": ""
+          },
+          {
+            "key": "plan",
+            "icon": "calendar-days",
+            "title": "Your study plan",
+            "body": "Every day to your test date, weighted to your weakest skill, with a mock every Saturday. Tick blocks off as you go.",
+            "url": "bloomielts.com/portal/study-plan",
+            "image_url": ""
+          }
+        ],
+        "note": "Also inside: vocabulary with spaced repetition, twelve grammar lessons, ten mock papers, Bloom Tutor, 1-on-1 booking, progress analytics and your receipts.",
+        "demo_note": "Demo account: student@bloomielts.com · bloom2026"
       }
     },
     {
@@ -384,7 +771,84 @@
         "type": "fade",
         "delay_ms": 0
       },
-      "props": {}
+      "props": {
+        "eyebrow": "Student stories",
+        "headingStart": "Keep scrolling.",
+        "headingEmphasis": "Watch the band move",
+        "headingEnd": ".",
+        "lead": "Real students, verified results. Each story climbs from where they started to the band that got them on the plane.",
+        "bandLabel": "Band",
+        "progressPrefix": "from",
+        "verifiedLabel": "Verified test result",
+        "testimonials": [
+          {
+            "id": "t1",
+            "name": "Priya Sharma",
+            "from": "Delhi, India",
+            "outcome": "Manchester MSc",
+            "start": 6,
+            "end": 7.5,
+            "status": "published",
+            "featured": true,
+            "quote": "I had taken IELTS twice and got 6.0 for writing both times without ever understanding why. Bloom marked my first essay against the four criteria and the problem was obvious in ten minutes."
+          },
+          {
+            "id": "t2",
+            "name": "Li Chen",
+            "from": "Shanghai, China",
+            "outcome": "UNSW Engineering",
+            "start": 6.5,
+            "end": 7.5,
+            "status": "published",
+            "featured": true,
+            "quote": "My reading comprehension was fine — I just never finished the paper. James timed my skim and taught me to locate rather than read. That single change was worth a band."
+          },
+          {
+            "id": "t3",
+            "name": "Aisha Khan",
+            "from": "Lahore, Pakistan",
+            "outcome": "NHS Registration",
+            "start": 6,
+            "end": 7.5,
+            "status": "published",
+            "featured": true,
+            "quote": "I needed 7.0 in every band for nursing registration and speaking was holding me back. Michael showed me I was stopping at seventy seconds in Part 2."
+          },
+          {
+            "id": "t4",
+            "name": "Nguyen Tran",
+            "from": "Hanoi, Vietnam",
+            "outcome": "TU Delft MSc",
+            "start": 6,
+            "end": 7,
+            "status": "published",
+            "featured": false,
+            "quote": "Nobody had ever told me that Vietnamese speakers drop final consonants, and that it reads as a grammar error rather than an accent. Once I knew, I could hear it."
+          },
+          {
+            "id": "t5",
+            "name": "Yusuf Demir",
+            "from": "Istanbul, Türkiye",
+            "outcome": "Canada PR",
+            "start": 5.5,
+            "end": 7,
+            "status": "published",
+            "featured": false,
+            "quote": "I stopped deciding what to study every morning and just did what the plan said. Thirty-four day streak, and my mock scores went up every fortnight."
+          },
+          {
+            "id": "t6",
+            "name": "Fatima Ahmed",
+            "from": "Dhaka, Bangladesh",
+            "outcome": "King's College London",
+            "start": 4.5,
+            "end": 7,
+            "status": "published",
+            "featured": false,
+            "quote": "I started at B1 and thought Band 7 was years away. The placement test said eighteen weeks. Having a real number instead of encouragement kept me going."
+          }
+        ]
+      }
     },
     {
       "id": "sec_certificates",
@@ -519,7 +983,8 @@
             "logo_url": ""
           }
         ],
-        "eyebrow": "IELTS certificates"
+        "eyebrow": "IELTS certificates",
+        "overall_label": "Overall Band Score"
       }
     },
     {
@@ -582,7 +1047,8 @@
             "photo_url": "",
             "bio": "Focuses on the obstacles specific to Mandarin and Cantonese speakers: final consonants, plural and past-tense endings, and extending answers past one sentence."
           }
-        ]
+        ],
+        "eyebrow": "Who teaches you"
       }
     },
     {
@@ -621,7 +1087,8 @@
             "quote": "I needed 7.0 in every band for nursing registration and speaking was holding me back. Michael showed me I was stopping at seventy seconds in Part 2.",
             "course": "NHS Registration"
           }
-        ]
+        ],
+        "eyebrow": "Our students"
       }
     },
     {
@@ -795,7 +1262,8 @@
           "href": "#contact",
           "icon": "plane-departure"
         },
-        "cta_note": "Free consultation for every Bloom student, whatever your current band."
+        "cta_note": "Free consultation for every Bloom student, whatever your current band.",
+        "requirements_prefix": "Needs"
       }
     },
     {
@@ -850,7 +1318,8 @@
             "logo_url": "",
             "href": "/abroad"
           }
-        ]
+        ],
+        "eyebrow": "Where our students go"
       }
     },
     {
@@ -880,7 +1349,92 @@
         "type": "fade",
         "delay_ms": 0
       },
-      "props": {}
+      "props": {
+        "eyebrow": "Courses",
+        "headingStart": "Keep scrolling —",
+        "headingEmphasis": "every course",
+        "headingEnd": " slides by.",
+        "courseHref": "/courses",
+        "packageHref": "/packages",
+        "cardCtaLabel": "See the course",
+        "levelPrefix": "CEFR",
+        "weeksSuffix": "weeks",
+        "endTitle": "Build your own package",
+        "endBody": "IELTS, TOEFL or OET. Pick the skills, the number of live classes and your teacher — priced line by line.",
+        "endBadges": [
+          "From 4 classes",
+          "Choose your tutor"
+        ],
+        "endCtaLabel": "Open the builder",
+        "courses": [
+          {
+            "id": "c1",
+            "name": "IELTS Academic",
+            "tier": "All plans",
+            "level": "B1–C1",
+            "weeks": 8,
+            "price": "from €6,900/mo",
+            "status": "published",
+            "blurb": "Our core programme. Four skills, every question type, and the band descriptors read literally rather than paraphrased.",
+            "href": "/courses"
+          },
+          {
+            "id": "c2",
+            "name": "IELTS General Training",
+            "tier": "All plans",
+            "level": "B1–B2",
+            "weeks": 6,
+            "price": "from €6,900/mo",
+            "status": "published",
+            "blurb": "Migration and work. Everyday reading texts and a letter task instead of a report.",
+            "href": "/courses"
+          },
+          {
+            "id": "c3",
+            "name": "TOEFL iBT",
+            "tier": "Plus & Premium",
+            "level": "B2–C1",
+            "weeks": 6,
+            "price": "from €12,400/mo",
+            "status": "published",
+            "blurb": "Integrated-skills format with a 0–120 scaled score. Format is taught explicitly.",
+            "href": "/courses"
+          },
+          {
+            "id": "c4",
+            "name": "PTE Academic",
+            "tier": "Plus & Premium",
+            "level": "B2–C1",
+            "weeks": 6,
+            "price": "from €12,400/mo",
+            "status": "published",
+            "blurb": "Computer-scored, results in 48 hours. Heavy emphasis on response timing.",
+            "href": "/courses"
+          },
+          {
+            "id": "c5",
+            "name": "OET · Medical English",
+            "tier": "Premium",
+            "level": "B2–C1",
+            "weeks": 8,
+            "price": "from €18,900/mo",
+            "status": "published",
+            "blurb": "Healthcare English for registration, with Future MedsAcademy clinicians in every role-play.",
+            "href": "/courses"
+          },
+          {
+            "id": "c6",
+            "name": "General & Spoken English",
+            "tier": "Core & Plus",
+            "level": "A1–C2",
+            "weeks": 12,
+            "price": "from €6,900/mo",
+            "status": "published",
+            "blurb": "Confident everyday and workplace English, with CEFR progression rather than a band target.",
+            "href": "/courses"
+          }
+        ]
+      }
     },
     {
       "id": "sec_pricing",
@@ -922,7 +1476,8 @@
             ],
             "cta_label": "Choose Plus",
             "cta_href": "/login?mode=signup&plan=PLUS",
-            "highlighted": true
+            "highlighted": true,
+            "ribbon": "Most popular"
           },
           {
             "name": "Premium",
@@ -940,7 +1495,8 @@
             "cta_href": "/login?mode=signup&plan=PREMIUM",
             "highlighted": false
           }
-        ]
+        ],
+        "eyebrow": "Courses"
       }
     },
     {
@@ -957,41 +1513,51 @@
         "items": [
           {
             "label": "India",
-            "value": "712"
+            "value": "712",
+            "pct": 60
           },
           {
             "label": "China",
-            "value": "564"
+            "value": "564",
+            "pct": 60
           },
           {
             "label": "Pakistan",
-            "value": "398"
+            "value": "398",
+            "pct": 60
           },
           {
             "label": "Vietnam",
-            "value": "291"
+            "value": "291",
+            "pct": 60
           },
           {
             "label": "Bangladesh",
-            "value": "236"
+            "value": "236",
+            "pct": 60
           },
           {
             "label": "Nigeria",
-            "value": "172"
+            "value": "172",
+            "pct": 60
           },
           {
             "label": "Philippines",
-            "value": "138"
+            "value": "138",
+            "pct": 60
           },
           {
             "label": "Türkiye",
-            "value": "104"
+            "value": "104",
+            "pct": 60
           },
           {
             "label": "26 other countries",
-            "value": "225"
+            "value": "225",
+            "pct": 60
           }
-        ]
+        ],
+        "eyebrow": "Our reach"
       }
     },
     {
@@ -1022,7 +1588,8 @@
             "media_url": "",
             "caption": "Autumn intake — Shanghai · first week"
           }
-        ]
+        ],
+        "eyebrow": "Inside Bloom"
       }
     },
     {
@@ -1040,7 +1607,8 @@
         "cta": {
           "label": "Explore the platform",
           "href": "/platform"
-        }
+        },
+        "eyebrow": "Explore Bloom"
       }
     },
     {
@@ -1068,7 +1636,8 @@
         "secondary_btn": {
           "label": "Sign in to my account",
           "href": "/login"
-        }
+        },
+        "eyebrow": "Start here"
       }
     },
     {

@@ -6,7 +6,7 @@
  * are not part of the public site.
  */
 import { describe, expect, it } from "vitest";
-import { render } from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -48,14 +48,15 @@ function renderPage(slug: string) {
 
 describe("<em> heading-accent contract", () => {
   for (const [slug, count] of Object.entries(EM_COUNTS)) {
-    it(`/${slug === "home" ? "" : slug} renders ${count} em accent(s)`, () => {
+    it(`/${slug === "home" ? "" : slug} renders ${count} em accent(s)`, async () => {
       const container = renderPage(slug);
-      expect(container.querySelectorAll("em").length).toBe(count);
+      await waitFor(() => expect(container.querySelectorAll("em").length).toBe(count));
     });
   }
 
-  it("em elements carry accent text, not literal markup", () => {
+  it("em elements carry accent text, not literal markup", async () => {
     const container = renderPage("home");
+    await waitFor(() => expect(container.querySelectorAll("em").length).toBeGreaterThan(0));
     const ems = [...container.querySelectorAll("em")].map((e) => e.textContent);
     expect(ems).toContain("boarding gate");
     expect(ems).toContain("whole");

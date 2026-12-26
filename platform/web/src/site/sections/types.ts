@@ -11,6 +11,7 @@
 export interface FieldSpec {
   kind:
     | "text"
+    | "number"
     | "textarea"
     | "richtext"
     | "url"

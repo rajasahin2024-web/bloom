@@ -3,6 +3,7 @@ import { Icon } from "./Icon";
 import type { SectionAnimation } from "./types";
 
 interface UniversityGridProps {
+  eyebrow?: string;
   heading: string;
   universities: { name: string; logo_url: string; href: string }[];
 }
@@ -14,7 +15,7 @@ export function UniversityGridSection({
   props: UniversityGridProps;
   animation?: SectionAnimation | null;
 }) {
-  const { heading, universities } = props;
+  const { eyebrow, heading, universities } = props;
   const marquee = animation?.type === "marquee-ltr";
   const duration = animation?.speed_s ? `${animation.speed_s}s` : "30s";
 
@@ -22,7 +23,7 @@ export function UniversityGridSection({
     const loop = [...universities, ...universities];
     return (
       <Section variant="paper" id="universities">
-        <Head eyebrow="Where our students go" heading={heading} mid />
+        <Head eyebrow={eyebrow ?? "Where our students go"} heading={heading} mid />
         <div className="rv">
           <div
             className="uni-marquee"
@@ -51,7 +52,7 @@ export function UniversityGridSection({
 
   return (
     <Section variant="paper" id="universities">
-      <Head eyebrow="Where our students go" heading={heading} mid />
+      <Head eyebrow={eyebrow ?? "Where our students go"} heading={heading} mid />
       <div className="unidir rv">
         {universities.map((u, i) => (
           <a key={i} className="unic" href={u.href || "#"}>

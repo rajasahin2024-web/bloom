@@ -2,6 +2,7 @@ import { Head, Inline, Section } from "./shared";
 import { Icon } from "./Icon";
 
 interface PricingTiersProps {
+  eyebrow?: string;
   heading: string;
   tiers: {
     name: string;
@@ -11,18 +12,19 @@ interface PricingTiersProps {
     cta_label: string;
     cta_href: string;
     highlighted: boolean;
+    ribbon?: string;
   }[];
 }
 
 export function PricingTiersSection({ props }: { props: PricingTiersProps }) {
-  const { heading, tiers } = props;
+  const { eyebrow, heading, tiers } = props;
   return (
     <Section id="pricing">
-      <Head eyebrow="Courses" heading={heading} mid />
+      <Head eyebrow={eyebrow ?? "Courses"} heading={heading} mid />
       <div className="plans">
         {tiers.map((t, i) => (
           <div key={i} className={`plan rv${t.highlighted ? " pop" : ""}`}>
-            {t.highlighted && <span className="rib">Most popular</span>}
+            {t.highlighted && <span className="rib">{t.ribbon ?? "Most popular"}</span>}
             <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
               <h3><Inline text={t.name} /></h3>
             </div>

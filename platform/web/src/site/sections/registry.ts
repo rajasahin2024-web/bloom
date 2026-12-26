@@ -6,7 +6,7 @@
  * FieldSpec kinds: text, textarea, richtext, url, image, toggle, select,
  * group (nested single object) and list:true (array of itemFields).
  */
-import { createElement, type ComponentType } from "react";
+import { createElement, lazy, Suspense, type ComponentType } from "react";
 import { NavSection } from "./NavSection";
 import { HeroSection } from "./HeroSection";
 import { StatsStripSection } from "./StatsStripSection";
@@ -35,31 +35,78 @@ import { DataTableSection } from "./DataTableSection";
 import { MomentsSection } from "./MomentsSection";
 import { MapBlockSection } from "./MapBlockSection";
 import { JobListSection } from "./JobListSection";
-import { JobFormSection } from "./JobFormSection";
 import { BlogGridSection } from "./BlogGridSection";
 import { BlogFilterSection } from "./BlogFilterSection";
-import { AuthPageSection } from "./AuthPageSection";
-import { AnimatedHeroSection } from "./AnimatedHeroSection";
 import { LegalPageSection, NotFoundSection, PackageHeroSection, PhotoBandSection, WhereNextSection } from "./UtilitySections";
-import { CourseFinderSection, CourseCatalogueSection, WeekPlanSection, PackageTeaserSection, PackageBuilderSection, PackageServicesSection, ResultsExperienceSection } from "./InteractiveMarketingSections";
 import { HomeHeroSection, JourneySection, TestimonialScrollSection, CourseRailSection } from "./HomeInteractiveSections";
 import type { FieldSpec, SectionMeta } from "./types";
 
 
+// Non-homepage sections are code-split so first paint of the public home page
+// downloads only the sections it actually renders. A blank Suspense fallback is
+// intentional: these blocks appear below the shell/header and stream in without
+// shifting already-visible content.
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type RegistryComponentProps = { props: any; animation?: any };
+function lazyRegistryComponent(
+  loader: () => Promise<{ default: ComponentType<any> }>,
+): ComponentType<RegistryComponentProps> {
+  const LazySection = lazy(loader);
+  return function LazyRegistrySection(props: RegistryComponentProps) {
+    return createElement(Suspense, { fallback: null }, createElement(LazySection, props));
+  };
+}
+/* eslint-enable @typescript-eslint/no-explicit-any */
+
+const JobFormRegistrySection = lazyRegistryComponent(() =>
+  import("./JobFormSection").then((m) => ({ default: m.JobFormSection })),
+);
+const AuthPageRegistrySection = lazyRegistryComponent(() =>
+  import("./AuthPageSection").then((m) => ({ default: m.AuthPageSection })),
+);
+const AnimatedHeroRegistrySection = lazyRegistryComponent(() =>
+  import("./AnimatedHeroSection").then((m) => ({ default: m.AnimatedHeroSection })),
+);
+const CourseFinderRegistrySection = lazyRegistryComponent(() =>
+  import("./InteractiveMarketingSections").then((m) => ({ default: m.CourseFinderSection })),
+);
+const CourseCatalogueRegistrySection = lazyRegistryComponent(() =>
+  import("./InteractiveMarketingSections").then((m) => ({ default: m.CourseCatalogueSection })),
+);
+const WeekPlanRegistrySection = lazyRegistryComponent(() =>
+  import("./InteractiveMarketingSections").then((m) => ({ default: m.WeekPlanSection })),
+);
+const PackageTeaserRegistrySection = lazyRegistryComponent(() =>
+  import("./InteractiveMarketingSections").then((m) => ({ default: m.PackageTeaserSection })),
+);
+const PackageBuilderRegistrySection = lazyRegistryComponent(() =>
+  import("./InteractiveMarketingSections").then((m) => ({ default: m.PackageBuilderSection })),
+);
+const PackageServicesRegistrySection = lazyRegistryComponent(() =>
+  import("./InteractiveMarketingSections").then((m) => ({ default: m.PackageServicesSection })),
+);
+const ResultsExperienceRegistrySection = lazyRegistryComponent(() =>
+  import("./InteractiveMarketingSections").then((m) => ({ default: m.ResultsExperienceSection })),
+);
+
 // The homepage interaction components expose direct React props rather than
 // the CMS `{props}` wrapper used by SECTION_REGISTRY; these adapters keep
 // the component files isolated while preserving the typed-section contract.
-function HomeHeroRegistry({ props }: { props: Record<string, never> }) {
-  return createElement(HomeHeroSection, props);
+function interactiveKey(props: Record<string, unknown>): string {
+  return JSON.stringify(props);
 }
-function JourneyRegistry({ props }: { props: Record<string, never> }) {
-  return createElement(JourneySection, props);
+
+function HomeHeroRegistry({ props }: { props: Record<string, unknown> }) {
+  return createElement(HomeHeroSection, { ...props, key: interactiveKey(props) });
 }
-function TestimonialScrollRegistry({ props }: { props: Record<string, never> }) {
-  return createElement(TestimonialScrollSection, props);
+function JourneyRegistry({ props }: { props: Record<string, unknown> }) {
+  return createElement(JourneySection, { ...props, key: interactiveKey(props) });
 }
-function CourseRailRegistry({ props }: { props: Record<string, never> }) {
-  return createElement(CourseRailSection, props);
+function TestimonialScrollRegistry({ props }: { props: Record<string, unknown> }) {
+  return createElement(TestimonialScrollSection, { ...props, key: interactiveKey(props) });
+}
+function CourseRailRegistry({ props }: { props: Record<string, unknown> }) {
+  return createElement(CourseRailSection, { ...props, key: interactiveKey(props) });
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -92,11 +139,11 @@ export const SECTION_REGISTRY: Record<string, ComponentType<{ props: any; animat
   moments: MomentsSection,
   map_block: MapBlockSection,
   job_list: JobListSection,
-  job_form: JobFormSection,
+  job_form: JobFormRegistrySection,
   blog_grid: BlogGridSection,
   blog_filter: BlogFilterSection,
-  auth_page: AuthPageSection,
-  animated_hero: AnimatedHeroSection,
+  auth_page: AuthPageRegistrySection,
+  animated_hero: AnimatedHeroRegistrySection,
   where_next: WhereNextSection,
   legal_page: LegalPageSection,
   not_found: NotFoundSection,
@@ -106,13 +153,13 @@ export const SECTION_REGISTRY: Record<string, ComponentType<{ props: any; animat
   journey: JourneyRegistry,
   testimonial_scroll: TestimonialScrollRegistry,
   course_rail: CourseRailRegistry,
-  course_finder: CourseFinderSection,
-  course_catalogue: CourseCatalogueSection,
-  week_plan: WeekPlanSection,
-  package_teaser: PackageTeaserSection,
-  package_builder: PackageBuilderSection,
-  package_services: PackageServicesSection,
-  results_experience: ResultsExperienceSection,
+  course_finder: CourseFinderRegistrySection,
+  course_catalogue: CourseCatalogueRegistrySection,
+  week_plan: WeekPlanRegistrySection,
+  package_teaser: PackageTeaserRegistrySection,
+  package_builder: PackageBuilderRegistrySection,
+  package_services: PackageServicesRegistrySection,
+  results_experience: ResultsExperienceRegistrySection,
 };
 
 const linkFields: FieldSpec[] = [
@@ -126,6 +173,14 @@ const ctaFields: FieldSpec[] = [
 ];
 
 export const SECTION_META: Record<string, SectionMeta> = {
+  announcement_bar: {
+    label: "Announcement bar",
+    fields: [
+      { kind: "textarea", key: "text", label: "Announcement text" },
+      { kind: "text", key: "cta_label", label: "CTA label" },
+      { kind: "url", key: "href", label: "CTA link" },
+    ],
+  },
   nav: {
     label: "Navigation",
     fields: [
@@ -142,7 +197,14 @@ export const SECTION_META: Record<string, SectionMeta> = {
       {
         kind: "text",
         key: "links",
-        label: "Links",
+        label: "Desktop links",
+        list: true,
+        itemFields: linkFields,
+      },
+      {
+        kind: "text",
+        key: "mobile_links",
+        label: "Mobile menu links",
         list: true,
         itemFields: linkFields,
       },
@@ -292,6 +354,60 @@ export const SECTION_META: Record<string, SectionMeta> = {
           { kind: "url", key: "href", label: "Link" },
         ],
       },
+      {
+        kind: "group",
+        key: "side",
+        label: "Side panel",
+        fields: [
+          { kind: "text", key: "kind", label: "Panel kind" },
+          { kind: "text", key: "eyebrow", label: "Eyebrow" },
+          { kind: "text", key: "heading", label: "Heading" },
+          { kind: "text", key: "title", label: "Title" },
+          { kind: "textarea", key: "intro", label: "Intro" },
+          {
+            kind: "text",
+            key: "tags",
+            label: "Tags",
+            list: true,
+            itemFields: [
+              { kind: "text", key: "text", label: "Text" },
+              { kind: "text", key: "tone", label: "Tone" },
+            ],
+          },
+          { kind: "text", key: "wrong_label", label: "Wrong label" },
+          { kind: "textarea", key: "wrong", label: "Wrong sentence" },
+          { kind: "textarea", key: "right", label: "Corrected sentence" },
+          { kind: "text", key: "why_label", label: "Why label" },
+          { kind: "textarea", key: "why", label: "Why correction matters" },
+          { kind: "text", key: "bands_label", label: "Bands label" },
+          {
+            kind: "text",
+            key: "bands",
+            label: "Band scores",
+            list: true,
+            itemFields: [
+              { kind: "text", key: "label", label: "Criterion" },
+              { kind: "text", key: "score", label: "Score" },
+              { kind: "number", key: "pct", label: "Percent" },
+              { kind: "text", key: "tone", label: "Tone" },
+            ],
+          },
+          {
+            kind: "text",
+            key: "items",
+            label: "Items",
+            list: true,
+            itemFields: [
+              { kind: "text", key: "icon", label: "Icon" },
+              { kind: "text", key: "tone", label: "Tone" },
+              { kind: "text", key: "title", label: "Title" },
+              { kind: "textarea", key: "body", label: "Body" },
+            ],
+          },
+          { kind: "textarea", key: "note", label: "Note" },
+          { kind: "textarea", key: "footnote", label: "Footnote" },
+        ],
+      },
       { kind: "text", key: "pad_top", label: "Padding top (px)" },
       { kind: "text", key: "pad_bottom", label: "Padding bottom (px)" },
     ],
@@ -420,6 +536,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
     fields: [
       { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
+      { kind: "text", key: "overall_label", label: "Overall score label" },
       {
         kind: "text",
         key: "items",
@@ -449,6 +566,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
   staff_cards: {
     label: "Staff cards",
     fields: [
+      { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
       {
         kind: "text",
@@ -467,6 +585,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
   testimonial_cards: {
     label: "Testimonials",
     fields: [
+      { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
       {
         kind: "text",
@@ -487,23 +606,116 @@ export const SECTION_META: Record<string, SectionMeta> = {
   overseas: {
     label: "Overseas",
     fields: [
+      { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
       { kind: "textarea", key: "body", label: "Body" },
       {
+        kind: "select",
+        key: "variant",
+        label: "Variant",
+        options: ["dark", "paper", "tight"],
+      },
+      {
+        kind: "group",
+        key: "lockup",
+        label: "Partnership lockup",
+        fields: [
+          {
+            kind: "group",
+            key: "bloom",
+            label: "Bloom brand",
+            fields: [
+              { kind: "text", key: "name", label: "Name" },
+              { kind: "text", key: "sub", label: "Sub-title" },
+              { kind: "image", key: "logo_url", label: "Logo" },
+            ],
+          },
+          {
+            kind: "group",
+            key: "partner",
+            label: "Partner brand",
+            fields: [
+              { kind: "text", key: "name", label: "Name" },
+              { kind: "text", key: "sub", label: "Sub-title" },
+              { kind: "text", key: "mark", label: "Mark text" },
+            ],
+          },
+          { kind: "textarea", key: "note", label: "Partnership note" },
+        ],
+      },
+      {
         kind: "text",
         key: "items",
-        label: "Items",
+        label: "Journey items",
         list: true,
         itemFields: [
           { kind: "text", key: "title", label: "Title" },
           { kind: "textarea", key: "body", label: "Body" },
         ],
       },
+      {
+        kind: "group",
+        key: "checklist",
+        label: "Coverage checklist",
+        fields: [
+          { kind: "text", key: "eyebrow", label: "Eyebrow" },
+          { kind: "text", key: "title", label: "Title" },
+          {
+            kind: "text",
+            key: "items",
+            label: "Checklist items",
+            list: true,
+            itemFields: [
+              { kind: "text", key: "icon", label: "Icon" },
+              { kind: "text", key: "title", label: "Title" },
+              { kind: "textarea", key: "body", label: "Body" },
+            ],
+          },
+        ],
+      },
+      { kind: "text", key: "unis_title", label: "Universities heading" },
+      {
+        kind: "text",
+        key: "universities",
+        label: "Universities",
+        list: true,
+        itemFields: [
+          { kind: "text", key: "name", label: "Name" },
+          { kind: "text", key: "country", label: "Country" },
+          { kind: "text", key: "flag", label: "Flag" },
+          { kind: "text", key: "course", label: "Course" },
+          { kind: "text", key: "ielts", label: "IELTS requirement" },
+          { kind: "text", key: "per_skill", label: "Per-skill requirement" },
+        ],
+      },
+      {
+        kind: "text",
+        key: "stats",
+        label: "Stats",
+        list: true,
+        itemFields: [
+          { kind: "text", key: "value", label: "Value" },
+          { kind: "text", key: "label", label: "Label" },
+        ],
+      },
+      {
+        kind: "group",
+        key: "cta",
+        label: "Call to action",
+        fields: [
+          { kind: "text", key: "label", label: "Label" },
+          { kind: "url", key: "href", label: "Link" },
+          { kind: "text", key: "icon", label: "Icon" },
+        ],
+      },
+      { kind: "textarea", key: "cta_note", label: "CTA note" },
+      { kind: "text", key: "requirements_prefix", label: "Requirements prefix" },
     ],
   },
   university_grid: {
     label: "University grid",
     fields: [
+      { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
       {
         kind: "text",
@@ -529,6 +741,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
   pricing_tiers: {
     label: "Pricing tiers",
     fields: [
+      { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
       {
         kind: "text",
@@ -539,10 +752,11 @@ export const SECTION_META: Record<string, SectionMeta> = {
           { kind: "text", key: "name", label: "Name" },
           { kind: "text", key: "price", label: "Price" },
           { kind: "text", key: "period", label: "Period" },
-          { kind: "textarea", key: "features", label: "Features (one per line)" },
+          { kind: "text", key: "features", label: "Features", list: true },
           { kind: "text", key: "cta_label", label: "CTA label" },
           { kind: "url", key: "cta_href", label: "CTA link" },
           { kind: "toggle", key: "highlighted", label: "Highlighted" },
+          { kind: "text", key: "ribbon", label: "Ribbon text" },
         ],
       },
     ],
@@ -550,6 +764,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
   reach: {
     label: "Reach",
     fields: [
+      { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
       {
         kind: "text",
@@ -559,6 +774,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
         itemFields: [
           { kind: "text", key: "label", label: "Label" },
           { kind: "text", key: "value", label: "Value" },
+          { kind: "number", key: "pct", label: "Bar percent" },
         ],
       },
     ],
@@ -566,6 +782,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
   life: {
     label: "Life",
     fields: [
+      { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
       {
         kind: "text",
@@ -582,6 +799,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
   paper_cta: {
     label: "Paper CTA",
     fields: [
+      { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
       { kind: "textarea", key: "body", label: "Body" },
       { kind: "group", key: "cta", label: "Call to action", fields: ctaFields },
@@ -702,6 +920,18 @@ export const SECTION_META: Record<string, SectionMeta> = {
     label: "Footer",
     fields: [
       {
+        kind: "group",
+        key: "brand",
+        label: "Brand",
+        fields: [
+          { kind: "text", key: "name", label: "Name" },
+          { kind: "text", key: "tagline", label: "Tagline" },
+          { kind: "image", key: "logo_url", label: "Logo" },
+          { kind: "text", key: "blurb_title", label: "Blurb title" },
+          { kind: "textarea", key: "blurb", label: "Blurb" },
+        ],
+      },
+      {
         kind: "text",
         key: "columns",
         label: "Columns",
@@ -728,6 +958,14 @@ export const SECTION_META: Record<string, SectionMeta> = {
         ],
       },
       { kind: "textarea", key: "copyright", label: "Copyright" },
+      { kind: "textarea", key: "legal", label: "Legal line" },
+      {
+        kind: "text",
+        key: "legal_links",
+        label: "Legal links",
+        list: true,
+        itemFields: linkFields,
+      },
     ],
   },
   band_table: {
@@ -1150,11 +1388,85 @@ export const SECTION_META: Record<string, SectionMeta> = {
     ],
   },
   home_hero_interactive: { label: "Animated homepage hero", fields: [
+    { kind: "text", key: "liveBadgeText", label: "Live badge" },
+    { kind: "text", key: "headingStart", label: "Heading before rotating phrase" },
+    { kind: "text", key: "rotatingPhrases", label: "Rotating phrases", list: true },
+    { kind: "textarea", key: "lead", label: "Lead paragraph" },
+    { kind: "text", key: "placementLabel", label: "Placement button label" },
     { kind: "url", key: "placementHref", label: "Placement-test link" },
+    { kind: "text", key: "packageLabel", label: "Package button label" },
     { kind: "url", key: "packageHref", label: "Package-builder link" },
+    { kind: "text", key: "heroStats", label: "Hero stats", list: true, itemFields: [
+      { kind: "number", key: "to", label: "Count to" },
+      { kind: "number", key: "decimals", label: "Decimals" },
+      { kind: "text", key: "prefix", label: "Prefix" },
+      { kind: "text", key: "suffix", label: "Suffix" },
+      { kind: "text", key: "label", label: "Label" },
+    ] },
     { kind: "image", key: "teacherPhotoUrl", label: "Teacher photo" },
+    { kind: "image", key: "brandLogoUrl", label: "Boarding-pass logo" },
+    { kind: "text", key: "teacherName", label: "Teacher name" },
+    { kind: "text", key: "teacherPhotoAlt", label: "Teacher photo alt text" },
+    { kind: "text", key: "liveClassTitle", label: "Live class title" },
+    { kind: "text", key: "liveTagText", label: "Live tag text" },
+    { kind: "text", key: "liveTiles", label: "Student video tiles", list: true, itemFields: [
+      { kind: "text", key: "initials", label: "Initials" },
+      { kind: "text", key: "name", label: "Name" },
+      { kind: "text", key: "color", label: "Avatar colour" },
+    ] },
+    { kind: "text", key: "chatMessageSources", label: "Rotating chat messages", list: true, itemFields: [
+      { kind: "text", key: "author", label: "Author" },
+      { kind: "textarea", key: "text", label: "Message" },
+      { kind: "toggle", key: "teacher", label: "Teacher message" },
+    ] },
+    { kind: "text", key: "reactionSources", label: "Reaction icons", list: true, itemFields: [
+      { kind: "text", key: "icon", label: "Icon" },
+      { kind: "text", key: "color", label: "Colour" },
+    ] },
+    { kind: "text", key: "bandCardLabel", label: "Band card label" },
+    { kind: "text", key: "bandValues", label: "Rotating band values", list: true },
+    { kind: "text", key: "ticketBrandLabel", label: "Ticket brand label" },
+    { kind: "text", key: "originCode", label: "Origin airport code" },
+    { kind: "text", key: "originCity", label: "Origin city" },
+    { kind: "text", key: "passengerName", label: "Passenger name" },
+    { kind: "text", key: "passengerLabel", label: "Passenger label" },
+    { kind: "text", key: "ticketBandLabel", label: "Ticket band label" },
+    { kind: "text", key: "seatLabel", label: "Seat label" },
+    { kind: "text", key: "programmeLabel", label: "Programme label" },
+    { kind: "text", key: "tickets", label: "Rotating tickets", list: true, itemFields: [
+      { kind: "text", key: "code", label: "Airport code" },
+      { kind: "text", key: "city", label: "City" },
+      { kind: "text", key: "course", label: "Course" },
+      { kind: "text", key: "band", label: "Band" },
+      { kind: "text", key: "seat", label: "Seat" },
+    ] },
+    { kind: "text", key: "interviewTitle", label: "Interview title" },
+    { kind: "text", key: "interviewerLine", label: "Interviewer line" },
+    { kind: "text", key: "cueCardLabel", label: "Cue-card label" },
+    { kind: "text", key: "cueCards", label: "Cue cards", list: true },
+    { kind: "text", key: "recordingText", label: "Recording text" },
+    { kind: "text", key: "joiners", label: "Joiner notifications", list: true, itemFields: [
+      { kind: "text", key: "name", label: "Name" },
+      { kind: "text", key: "place", label: "Place" },
+      { kind: "text", key: "action", label: "Action" },
+    ] },
+    { kind: "text", key: "joinerAvatars", label: "Joiner avatars", list: true, itemFields: [
+      { kind: "text", key: "label", label: "Label" },
+      { kind: "text", key: "color", label: "Colour" },
+    ] },
+    { kind: "text", key: "joinerOverflowLabel", label: "Joiner overflow label" },
+    { kind: "text", key: "marqueeDestinations", label: "Destination marquee", list: true, itemFields: [
+      { kind: "text", key: "city", label: "City" },
+      { kind: "text", key: "code", label: "Code" },
+      { kind: "text", key: "requirement", label: "Requirement" },
+    ] },
   ] },
   journey: { label: "Student journey", fields: [
+    { kind: "text", key: "eyebrow", label: "Eyebrow" },
+    { kind: "text", key: "headingStart", label: "Heading start" },
+    { kind: "text", key: "headingEmphasis", label: "Heading emphasis" },
+    { kind: "text", key: "headingEnd", label: "Heading end" },
+    { kind: "textarea", key: "lead", label: "Lead" },
     { kind: "text", key: "steps", label: "Steps", list: true, itemFields: [
       { kind: "text", key: "icon", label: "Icon" },
       { kind: "text", key: "title", label: "Title" },
@@ -1164,16 +1476,51 @@ export const SECTION_META: Record<string, SectionMeta> = {
     ] },
   ] },
   testimonial_scroll: { label: "Testimonials scroll", fields: [
+    { kind: "text", key: "eyebrow", label: "Eyebrow" },
+    { kind: "text", key: "headingStart", label: "Heading start" },
+    { kind: "text", key: "headingEmphasis", label: "Heading emphasis" },
+    { kind: "text", key: "headingEnd", label: "Heading end" },
+    { kind: "textarea", key: "lead", label: "Lead" },
+    { kind: "text", key: "bandLabel", label: "Band label" },
+    { kind: "text", key: "progressPrefix", label: "Progress prefix" },
+    { kind: "text", key: "verifiedLabel", label: "Verified label" },
     { kind: "text", key: "testimonials", label: "Testimonials", list: true, itemFields: [
+      { kind: "text", key: "id", label: "ID" },
       { kind: "text", key: "name", label: "Name" },
       { kind: "text", key: "from", label: "From" },
       { kind: "text", key: "outcome", label: "Outcome" },
+      { kind: "number", key: "start", label: "Starting band" },
+      { kind: "number", key: "end", label: "Final band" },
+      { kind: "select", key: "status", label: "Status", options: ["published", "draft"] },
+      { kind: "toggle", key: "featured", label: "Featured" },
       { kind: "textarea", key: "quote", label: "Quote" },
     ] },
   ] },
   course_rail: { label: "Course rail", fields: [
+    { kind: "text", key: "eyebrow", label: "Eyebrow" },
+    { kind: "text", key: "headingStart", label: "Heading start" },
+    { kind: "text", key: "headingEmphasis", label: "Heading emphasis" },
+    { kind: "text", key: "headingEnd", label: "Heading end" },
     { kind: "url", key: "courseHref", label: "Course link" },
     { kind: "url", key: "packageHref", label: "Package link" },
+    { kind: "text", key: "cardCtaLabel", label: "Course card CTA" },
+    { kind: "text", key: "levelPrefix", label: "Level prefix" },
+    { kind: "text", key: "weeksSuffix", label: "Weeks suffix" },
+    { kind: "text", key: "endTitle", label: "Final card title" },
+    { kind: "textarea", key: "endBody", label: "Final card body" },
+    { kind: "text", key: "endBadges", label: "Final card badges", list: true },
+    { kind: "text", key: "endCtaLabel", label: "Final card CTA" },
+    { kind: "text", key: "courses", label: "Courses", list: true, itemFields: [
+      { kind: "text", key: "id", label: "ID" },
+      { kind: "text", key: "name", label: "Name" },
+      { kind: "url", key: "href", label: "Course link" },
+      { kind: "text", key: "tier", label: "Tier" },
+      { kind: "text", key: "level", label: "Level" },
+      { kind: "number", key: "weeks", label: "Weeks" },
+      { kind: "text", key: "price", label: "Price" },
+      { kind: "select", key: "status", label: "Status", options: ["published", "draft"] },
+      { kind: "textarea", key: "blurb", label: "Blurb" },
+    ] },
   ] },
   course_finder: {
     label: "Course finder",

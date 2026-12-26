@@ -18,6 +18,7 @@ from typing import Any
 
 import psycopg
 import pytest
+from PIL import Image
 from fastapi.testclient import TestClient
 
 from app.core.security import create_access_token
@@ -529,6 +530,19 @@ def test_objects_and_usage_require_config(
 # ── media upload → R2 and the serve endpoint ─────────────────────────────
 
 
+def test_convert_to_webp_resizes_and_optimizes_large_images() -> None:
+    source = Image.new("RGB", (2400, 1600), (47, 107, 58))
+    buf = io.BytesIO()
+    source.save(buf, format="PNG")
+
+    encoded = media_service._convert_to_webp(buf.getvalue())
+
+    assert len(encoded) <= 512 * 1024
+    with Image.open(io.BytesIO(encoded)) as converted:
+        assert converted.format == "WEBP"
+        assert max(converted.size) <= 1800
+
+
 @requires_infra
 def test_media_upload_goes_to_r2_and_serves(
     admin_token: str, fake_s3: _FakeS3, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -564,14 +578,19 @@ def test_media_upload_goes_to_r2_and_serves(
         assert body["storage_key"].startswith("media/")
         assert body["url"] == f"/api/media/serve/{body['storage_key']}"
         assert fake_s3.put_calls[0]["Bucket"] == "bloom-media"
-        assert fake_s3.put_calls[0]["ContentType"] == "image/png"
+        assert fake_s3.put_calls[0]["ContentType"] == "image/webp"
+        stored = fake_s3.put_calls[0]["Body"]
+        assert stored[:4] == b"RIFF"
+        assert stored[8:12] == b"WEBP"
+        with Image.open(io.BytesIO(stored)) as converted:
+            assert converted.format == "WEBP"
         # nothing landed on local disk
-        assert not list((tmp_path / "cms").glob("*.png"))
+        assert not list((tmp_path / "cms").glob("*.webp"))
 
         # public serve streams the R2 bytes — no auth, immutable cache
         resp = client.get(body["url"])
         assert resp.status_code == 200, resp.text
-        assert resp.headers["content-type"].startswith("image/png")
+        assert resp.headers["content-type"].startswith("image/webp")
         assert "immutable" in resp.headers["cache-control"]
         assert len(resp.content) > 0
     finally:
@@ -589,16 +608,13 @@ def test_serve_local_file_and_404(
     monkeypatch.setattr(setup_service, "UPLOADS_DIR", tmp_path)
     media_id = None
     try:
-        _clear_connection(admin_token)  # R2 off → local upload path
-        resp = client.post(
-            "/api/cms/media/upload",
-            headers=_auth(admin_token),
-            json={"filename": "local.png", "mime_type": "image/png",
-                  "data_url": _PNG_DATA_URL},
+        _clear_connection(admin_token)  # legacy local rows remain servable
+        key = "cms/a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6.png"
+        (tmp_path / "cms").mkdir(parents=True, exist_ok=True)
+        (tmp_path / "cms" / "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6.png").write_bytes(
+            b"\x89PNG\r\n\x1a\nlegacy-local-test"
         )
-        assert resp.status_code == 201, resp.text
-        media_id = resp.json()["id"]
-        key = resp.json()["storage_key"]
+        media_id = _insert_media_row(key, "image/png")
 
         resp = client.get(f"/api/media/serve/{key}")
         assert resp.status_code == 200

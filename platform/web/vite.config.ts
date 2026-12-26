@@ -37,9 +37,10 @@ function sendCloneHtml(res: ServerResponse, file: string, status = 200) {
   }
 }
 
-/* Serve the exact static prototype documents before the React SPA. The SPA
-   remains the admin/setup application; the public marketing pages are full
-   static documents so their prototype CSS/JS cannot leak into admin. */
+/* Serve the exact static prototype documents before the React SPA. The home
+   page is deliberately excluded: React owns it as the CMS-driven editable
+   page. Other public marketing pages remain full static documents so their
+   prototype CSS/JS cannot leak into admin. */
 function publicPrototypeClonePlugin(): Plugin {
   const handler: Connect.NextHandleFunction = (req, res, next) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next();
@@ -66,11 +67,6 @@ function publicPrototypeClonePlugin(): Plugin {
       // live-CMS connector reads the slug from the path. Legacy ?post= links
       // remain supported inside that document.
       sendCloneHtml(res, "blog.html");
-      return;
-    }
-
-    if (pathname === "/" || pathname === "/index.html") {
-      sendCloneHtml(res, "prototype-index.html");
       return;
     }
 

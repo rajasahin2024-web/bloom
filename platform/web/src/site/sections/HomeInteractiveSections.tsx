@@ -135,6 +135,15 @@ const MARQUEE_DESTINATIONS = [
   ["NHS · UK", "GMC", "OET B"],
 ] as const;
 
+const FALLBACK_ROTATING_PHRASES = ROTATING_PHRASES;
+const FALLBACK_HERO_STATS = HERO_STATS;
+const FALLBACK_CHAT_MESSAGES = CHAT_MESSAGES;
+const FALLBACK_REACTIONS = REACTIONS;
+const FALLBACK_TICKETS = TICKETS;
+const FALLBACK_CUE_CARDS = CUE_CARDS;
+const FALLBACK_BAND_VALUES = BAND_VALUES;
+const FALLBACK_JOINERS = JOINERS;
+
 interface ChatMessage {
   id: number;
   author: string;
@@ -150,10 +159,60 @@ interface HeroReaction {
   dx: number;
 }
 
+type HeroStat = {
+  to: number;
+  decimals: number;
+  prefix: string;
+  suffix: string;
+  label: string;
+};
+
+type HeroLiveTile = { initials: string; name: string; color: string };
+type HeroChatSource = { author: string; text: string; teacher: boolean };
+type HeroReactionSource = { icon: string; color: string };
+type HeroTicket = { code: string; city: string; course: string; band: string; seat: string };
+type HeroJoiner = { name: string; place: string; action: string };
+type HeroAvatar = { label: string; color: string };
+
 export interface HomeHeroSectionProps {
   placementHref?: string;
   packageHref?: string;
   teacherPhotoUrl?: string;
+  brandLogoUrl?: string;
+  liveBadgeText?: string;
+  liveTagText?: string;
+  headingStart?: string;
+  lead?: string;
+  placementLabel?: string;
+  packageLabel?: string;
+  teacherName?: string;
+  teacherPhotoAlt?: string;
+  liveClassTitle?: string;
+  bandCardLabel?: string;
+  ticketBrandLabel?: string;
+  originCode?: string;
+  originCity?: string;
+  passengerName?: string;
+  passengerLabel?: string;
+  ticketBandLabel?: string;
+  seatLabel?: string;
+  programmeLabel?: string;
+  interviewTitle?: string;
+  interviewerLine?: string;
+  cueCardLabel?: string;
+  recordingText?: string;
+  joinerOverflowLabel?: string;
+  rotatingPhrases?: readonly string[];
+  heroStats?: readonly HeroStat[];
+  liveTiles?: readonly HeroLiveTile[];
+  chatMessageSources?: readonly HeroChatSource[];
+  reactionSources?: readonly HeroReactionSource[];
+  tickets?: readonly HeroTicket[];
+  cueCards?: readonly string[];
+  bandValues?: readonly number[];
+  joiners?: readonly HeroJoiner[];
+  joinerAvatars?: readonly HeroAvatar[];
+  marqueeDestinations?: readonly (readonly string[] | { city: string; code: string; requirement: string })[];
 }
 
 function formatLiveTime(totalSeconds: number): string {
@@ -384,7 +443,60 @@ export function HomeHeroSection({
   placementHref = "/login?mode=signup",
   packageHref = "/packages",
   teacherPhotoUrl = "/site/staff-em.webp",
+  brandLogoUrl = "/assets/bloom-mark.png",
+  liveBadgeText = "Live classes running now · 4 time zones",
+  liveTagText = "LIVE",
+  headingStart = "From your first class to your",
+  lead = "Bloom is an English school and a study platform in one — examiner-led live classes, one-to-one tutors, mock interviews, and a team that takes you all the way to the university and the flight.",
+  placementLabel = "Take the free placement test",
+  packageLabel = "Build your package",
+  teacherName = "Dr. Elena Marchetti",
+  teacherPhotoAlt = "Dr. Elena Marchetti teaching",
+  liveClassTitle = "Writing Task 2 masterclass · 24 students",
+  bandCardLabel = "Estimated band",
+  ticketBrandLabel = "Bloom · Boarding pass",
+  originCode = "IXU",
+  originCity = "Chh. Sambhajinagar",
+  passengerName = "P. SHARMA",
+  passengerLabel = "Passenger",
+  ticketBandLabel = "Band",
+  seatLabel = "Seat",
+  programmeLabel = "Programme",
+  interviewTitle = "Mock interview · Part 2",
+  interviewerLine = "Michael Chen is listening",
+  cueCardLabel = "Cue card",
+  recordingText = "Recording · fluency, vocabulary, grammar, pronunciation",
+  joinerOverflowLabel = "+21",
+  rotatingPhrases = ROTATING_PHRASES,
+  heroStats = HERO_STATS,
+  liveTiles = LIVE_TILES,
+  chatMessageSources = CHAT_MESSAGES,
+  reactionSources = REACTIONS,
+  tickets = TICKETS,
+  cueCards = CUE_CARDS,
+  bandValues = BAND_VALUES,
+  joiners = JOINERS,
+  joinerAvatars = [
+    { label: "FA", color: "#3899d4" },
+    { label: "NT", color: "#7a5cd6" },
+    { label: "RV", color: "#ef6a5a" },
+  ],
+  marqueeDestinations = MARQUEE_DESTINATIONS,
 }: HomeHeroSectionProps = {}) {
+  const ROTATING_PHRASES = rotatingPhrases.length ? rotatingPhrases : FALLBACK_ROTATING_PHRASES;
+  const HERO_STATS = heroStats.length ? heroStats : FALLBACK_HERO_STATS;
+  const LIVE_TILES = liveTiles;
+  const CHAT_MESSAGES = chatMessageSources.length ? chatMessageSources : FALLBACK_CHAT_MESSAGES;
+  const REACTIONS = reactionSources.length ? reactionSources : FALLBACK_REACTIONS;
+  const TICKETS = tickets.length ? tickets : FALLBACK_TICKETS;
+  const CUE_CARDS = cueCards.length ? cueCards : FALLBACK_CUE_CARDS;
+  const BAND_VALUES = bandValues.length ? bandValues : FALLBACK_BAND_VALUES;
+  const JOINERS = joiners.length ? joiners : FALLBACK_JOINERS;
+  const MARQUEE_DESTINATIONS = marqueeDestinations.map((item) =>
+    "city" in item
+      ? [item.city, item.code, item.requirement]
+      : item,
+  );
   const reduced = usePrefersReducedMotion();
   const heroRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -422,7 +534,7 @@ export function HomeHeroSection({
       }));
     }, 2900);
     return () => window.clearInterval(interval);
-  }, [reduced]);
+  }, [reduced, ROTATING_PHRASES.length]);
 
   useEffect(() => {
     if (reduced) return;
@@ -441,7 +553,7 @@ export function HomeHeroSection({
       setSpeakerIndex(speakerCursor.current);
     }, 2600);
     return () => window.clearInterval(interval);
-  }, [reduced]);
+  }, [reduced, LIVE_TILES.length]);
 
   useEffect(() => {
     if (reduced) return;
@@ -457,7 +569,7 @@ export function HomeHeroSection({
       window.clearTimeout(first);
       window.clearInterval(interval);
     };
-  }, [reduced]);
+  }, [reduced, CHAT_MESSAGES]);
 
   useEffect(() => {
     if (reduced) return;
@@ -482,7 +594,7 @@ export function HomeHeroSection({
       window.clearInterval(interval);
       timeouts.forEach((timeout) => window.clearTimeout(timeout));
     };
-  }, [reduced]);
+  }, [reduced, REACTIONS]);
 
   useEffect(() => {
     if (reduced) return;
@@ -499,7 +611,7 @@ export function HomeHeroSection({
       window.clearInterval(interval);
       window.clearTimeout(swapTimer);
     };
-  }, [reduced]);
+  }, [reduced, TICKETS.length]);
 
   useEffect(() => {
     if (reduced) return;
@@ -513,7 +625,7 @@ export function HomeHeroSection({
       setInterviewLeft(interviewRemaining.current);
     }, 1000);
     return () => window.clearInterval(interval);
-  }, [reduced]);
+  }, [reduced, CUE_CARDS.length]);
 
   useEffect(() => {
     if (reduced) return;
@@ -521,7 +633,7 @@ export function HomeHeroSection({
       setBandIndex((index) => (index + 1) % BAND_VALUES.length);
     }, 2400);
     return () => window.clearInterval(interval);
-  }, [reduced]);
+  }, [reduced, BAND_VALUES.length]);
 
   useEffect(() => {
     if (reduced) return;
@@ -530,7 +642,7 @@ export function HomeHeroSection({
       setJoinerIndex(joinerCursor.current);
     }, 3600);
     return () => window.clearInterval(interval);
-  }, [reduced]);
+  }, [reduced, JOINERS.length]);
 
   const ticket = TICKETS[ticketIndex];
   const band = BAND_VALUES[bandIndex];
@@ -574,7 +686,7 @@ export function HomeHeroSection({
           ))}
           <circle className="city" cx="980" cy="520" r="3" />
           <circle className="ping" cx="980" cy="520" r="3" />
-          <text x="988" y="512">IXU</text>
+          <text x="988" y="512">{originCode}</text>
           {PLANE_MOTIONS.map((plane) => (
             <g key={plane.route}>
               <path
@@ -591,10 +703,10 @@ export function HomeHeroSection({
         <div className="wrap hx-in">
           <div>
             <div className="hx-live-badge">
-              <span className="hx-dot" />Live classes running now · 4 time zones
+              <span className="hx-dot" />{liveBadgeText}
             </div>
             <h1>
-              From your first class to your{" "}
+              {headingStart}{" "}
               <span className="hx-rot">
                 {ROTATING_PHRASES.map((phrase, index) => (
                   <span
@@ -607,16 +719,14 @@ export function HomeHeroSection({
               </span>
             </h1>
             <p className="lead">
-              Bloom is an English school and a study platform in one — examiner-led live classes,
-              one-to-one tutors, mock interviews, and a team that takes you all the way to the
-              university and the flight.
+              {lead}
             </p>
             <div className="hx-cta">
               <a className="btn btn-white btn-lg" href={placementHref}>
-                <i className="fa-solid fa-seedling" /> Take the free placement test
+<i className="fa-solid fa-seedling" /> {placementLabel}
               </a>
               <a className="btn btn-line btn-lg" href={packageHref}>
-                <i className="fa-solid fa-sliders" /> Build your package
+<i className="fa-solid fa-sliders" /> {packageLabel}
               </a>
             </div>
             <div className="hx-stats">
@@ -652,13 +762,13 @@ export function HomeHeroSection({
                 />
               </svg>
               <div className="n">{band.toFixed(1)}</div>
-              <div className="l">Estimated band</div>
+              <div className="l">{bandCardLabel}</div>
             </div>
 
             <div className="hx-c hx-live" data-depth=".6">
               <div className="hd">
-                <span className="tagl"><i />LIVE</span>
-                <span className="tt">Writing Task 2 masterclass · 24 students</span>
+                <span className="tagl"><i />{liveTagText}</span>
+<span className="tt">{liveClassTitle}</span>
                 <span className="tm" id="hxTimer">{formatLiveTime(liveSeconds)}</span>
               </div>
               <div className="hx-grid">
@@ -667,14 +777,14 @@ export function HomeHeroSection({
                     shape="rect"
                     placeholder="Teacher photo"
                     src={teacherPhotoUrl}
-                    alt="Dr. Elena Marchetti teaching"
+                    alt={teacherPhotoAlt}
                     style={{ position: "absolute", inset: 0, aspectRatio: "auto" }}
                   />
                   <div className="nm">
                     <span className="hx-wave" style={{ visibility: speakerIndex === 0 ? "visible" : "hidden" }}>
                       <i /><i /><i /><i />
                     </span>
-                    Dr. Elena Marchetti
+                    {teacherName}
                   </div>
                 </div>
                 {LIVE_TILES.map((tile, index) => {
@@ -723,19 +833,19 @@ export function HomeHeroSection({
               style={{ animationDelay: ".45s,1.4s" }}
             >
               <div className="main">
-                <div className="air"><img src="/assets/bloom-mark.png" alt="" />Bloom · Boarding pass</div>
+                <div className="air"><img src={brandLogoUrl} alt="" />{ticketBrandLabel}</div>
                 <div className="rt flip">
-                  <b>IXU</b>
+                  <b>{originCode}</b>
                   <div className="pl"><i className="fa-solid fa-plane" /></div>
                   <b id="tkTo">{ticket.code}</b>
                 </div>
-                <div className="cty flip"><span>Chh. Sambhajinagar</span><span id="tkCity">{ticket.city}</span></div>
+                <div className="cty flip"><span>{originCity}</span><span id="tkCity">{ticket.city}</span></div>
                 <div className="flds flip">
-                  <div><span>Passenger</span><b>P. SHARMA</b></div>
-                  <div><span>Band</span><b id="tkBand">{ticket.band}</b></div>
-                  <div><span>Seat</span><b id="tkSeat">{ticket.seat}</b></div>
+                  <div><span>{passengerLabel}</span><b>{passengerName}</b></div>
+                  <div><span>{ticketBandLabel}</span><b id="tkBand">{ticket.band}</b></div>
+                  <div><span>{seatLabel}</span><b id="tkSeat">{ticket.seat}</b></div>
                   <div style={{ gridColumn: "1/-1" }}>
-                    <span>Programme</span>
+                    <span>{programmeLabel}</span>
                     <b id="tkCrs" style={{ fontFamily: "var(--sans)" }}>{ticket.course}</b>
                   </div>
                 </div>
@@ -760,23 +870,23 @@ export function HomeHeroSection({
                   <b>{interviewTime}</b>
                 </div>
                 <div>
-                  <div className="k">Mock interview · Part 2</div>
-                  <div className="t">Michael Chen is listening</div>
+                  <div className="k">{interviewTitle}</div>
+                  <div className="t">{interviewerLine}</div>
                 </div>
               </div>
-              <div className="cue"><b>Cue card</b><span id="hxCue">{CUE_CARDS[cueIndex]}</span></div>
+              <div className="cue"><b>{cueCardLabel}</b><span id="hxCue">{CUE_CARDS[cueIndex]}</span></div>
               <div className="rec">
                 <span className="hx-wave"><i /><i /><i /><i /></span>
-                Recording · fluency, vocabulary, grammar, pronunciation
+                {recordingText}
               </div>
             </div>
 
             <div className="hx-c hx-join bob" data-depth="1.4" style={{ animationDelay: "1.1s,2.6s" }}>
               <div className="hx-avs">
-                <i style={{ background: "#3899d4" }}>FA</i>
-                <i style={{ background: "#7a5cd6" }}>NT</i>
-                <i style={{ background: "#ef6a5a" }}>RV</i>
-                <i style={{ background: "#3d7a44" }}>+21</i>
+                {joinerAvatars.map((avatar) => (
+                  <i key={avatar.label} style={{ background: avatar.color }}>{avatar.label}</i>
+                ))}
+                <i style={{ background: "#3d7a44" }}>{joinerOverflowLabel}</i>
               </div>
               <div className="tx">
                 <b>{joiner.name} · {joiner.place}</b>
@@ -809,6 +919,11 @@ export interface JourneyStep {
 }
 
 export interface JourneySectionProps {
+  eyebrow?: string;
+  headingStart?: string;
+  headingEmphasis?: string;
+  headingEnd?: string;
+  lead?: string;
   steps?: readonly JourneyStep[];
 }
 
@@ -843,7 +958,14 @@ const DEFAULT_JOURNEY_STEPS: readonly JourneyStep[] = [
   },
 ];
 
-export function JourneySection({ steps = DEFAULT_JOURNEY_STEPS }: JourneySectionProps = {}) {
+export function JourneySection({
+  eyebrow = "Your journey",
+  headingStart = "From the classroom to the",
+  headingEmphasis = "boarding gate",
+  headingEnd = ".",
+  lead = "Four stages, one team. Scroll and watch the route fill in.",
+  steps = DEFAULT_JOURNEY_STEPS,
+}: JourneySectionProps = {}) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const stepRefs = useRef<Array<HTMLDivElement | null>>([]);
   const [progress, setProgress] = useState(0);
@@ -878,10 +1000,10 @@ export function JourneySection({ steps = DEFAULT_JOURNEY_STEPS }: JourneySection
     <section className="sec jr" id="journey" ref={sectionRef}>
       <div className="wrap">
         <div className="head mid rv">
-          <div className="eb">Your journey</div>
-          <h2>From the classroom to the <em>boarding gate</em>.</h2>
+          <div className="eb">{eyebrow}</div>
+          <h2>{headingStart} <em>{headingEmphasis}</em>{headingEnd}</h2>
           <p className="lead" style={{ marginInline: "auto" }}>
-            Four stages, one team. Scroll and watch the route fill in.
+            {lead}
           </p>
         </div>
         <div className="jr-track">
@@ -911,6 +1033,14 @@ export function JourneySection({ steps = DEFAULT_JOURNEY_STEPS }: JourneySection
 }
 
 export interface TestimonialScrollSectionProps {
+  eyebrow?: string;
+  headingStart?: string;
+  headingEmphasis?: string;
+  headingEnd?: string;
+  lead?: string;
+  bandLabel?: string;
+  progressPrefix?: string;
+  verifiedLabel?: string;
   testimonials?: readonly PrototypeTestimonial[];
 }
 
@@ -926,6 +1056,14 @@ function initialsFor(name: string): string {
 }
 
 export function TestimonialScrollSection({
+  eyebrow = "Student stories",
+  headingStart = "Keep scrolling.",
+  headingEmphasis = "Watch the band move",
+  headingEnd = ".",
+  lead = "Real students, verified results. Each story climbs from where they started to the band that got them on the plane.",
+  bandLabel = "Band",
+  progressPrefix = "from",
+  verifiedLabel = "Verified test result",
   testimonials = prototypeContent.testimonials,
 }: TestimonialScrollSectionProps = {}) {
   const reduced = usePrefersReducedMotion();
@@ -1016,20 +1154,19 @@ export function TestimonialScrollSection({
       <div className="tst-pin">
         <div className="wrap tst-in">
           <div className="tst-side">
-            <div className="eb">Student stories</div>
-            <h2>Keep scrolling. <em>Watch the band move</em>.</h2>
+            <div className="eb">{eyebrow}</div>
+            <h2>{headingStart} <em>{headingEmphasis}</em>{headingEnd}</h2>
             <p className="lead">
-              Real students, verified results. Each story climbs from where they started to the band
-              that got them on the plane.
+              {lead}
             </p>
             <div className="tst-meter">
               <div>
-                <div className="lb">Band</div>
+                <div className="lb">{bandLabel}</div>
                 <div className="tst-band">{bandValue.toFixed(1)}</div>
               </div>
               <div>
                 <div className="fr">
-                  from {active.start.toFixed(1)} → <b>{active.end.toFixed(1)}</b> · {active.name.split(" ")[0]}
+                  {progressPrefix} {active.start.toFixed(1)} → <b>{active.end.toFixed(1)}</b> · {active.name.split(" ")[0]}
                 </div>
               </div>
             </div>
@@ -1082,7 +1219,7 @@ export function TestimonialScrollSection({
                     <div className="nm">
                       <b>{story.name}</b>
                       <span>{story.from}</span>
-                      <div className="ver"><i className="fa-solid fa-circle-check" />Verified test result</div>
+                      <div className="ver"><i className="fa-solid fa-circle-check" />{verifiedLabel}</div>
                     </div>
                     <div className="jp">
                       <s>{story.start.toFixed(1)}</s>
@@ -1101,6 +1238,17 @@ export function TestimonialScrollSection({
 }
 
 export interface CourseRailSectionProps {
+  eyebrow?: string;
+  headingStart?: string;
+  headingEmphasis?: string;
+  headingEnd?: string;
+  endTitle?: string;
+  endBody?: string;
+  endBadges?: readonly string[];
+  endCtaLabel?: string;
+  cardCtaLabel?: string;
+  levelPrefix?: string;
+  weeksSuffix?: string;
   courses?: readonly PrototypeCourse[];
   courseHref?: string;
   packageHref?: string;
@@ -1134,6 +1282,17 @@ interface RailMotion {
 }
 
 export function CourseRailSection({
+  eyebrow = "Courses",
+  headingStart = "Keep scrolling —",
+  headingEmphasis = "every course",
+  headingEnd = " slides by.",
+  endTitle = "Build your own package",
+  endBody = "IELTS, TOEFL or OET. Pick the skills, the number of live classes and your teacher — priced line by line.",
+  endBadges = ["From 4 classes", "Choose your tutor"],
+  endCtaLabel = "Open the builder",
+  cardCtaLabel = "See the course",
+  levelPrefix = "CEFR",
+  weeksSuffix = "weeks",
   courses = prototypeContent.courses,
   courseHref = "/courses",
   packageHref = "/packages",
@@ -1253,8 +1412,8 @@ export function CourseRailSection({
       <div className="crl-pin">
         <div className="wrap crl-hd">
           <div>
-            <div className="eb">Courses</div>
-            <h2>Keep scrolling — <em>every course</em> slides by.</h2>
+            <div className="eb">{eyebrow}</div>
+            <h2>{headingStart} <em>{headingEmphasis}</em>{headingEnd}</h2>
           </div>
           <div className="crl-ct">
             <b id="crlN">{String(motion.index + 1).padStart(2, "0")}</b>
@@ -1266,7 +1425,7 @@ export function CourseRailSection({
             <a
               key={course.id}
               className="crl-c"
-              href={courseHref}
+              href={course.href ?? courseHref}
               style={{ background: RAIL_TONES[index % RAIL_TONES.length] }}
               ref={(element) => {
                 cardRefs.current[index] = element;
@@ -1277,11 +1436,11 @@ export function CourseRailSection({
               <h3>{course.name}</h3>
               <p>{course.blurb}</p>
               <div className="mt">
-                <span>CEFR {course.level}</span>
-                <span>{course.weeks} weeks</span>
+                <span>{levelPrefix} {course.level}</span>
+                <span>{course.weeks} {weeksSuffix}</span>
                 <span>{course.tier}</span>
               </div>
-              <span className="go">See the course <i className="fa-solid fa-arrow-right" /></span>
+              <span className="go">{cardCtaLabel} <i className="fa-solid fa-arrow-right" /></span>
             </a>
           ))}
           <a
@@ -1293,16 +1452,14 @@ export function CourseRailSection({
           >
             <span className="n">{String(total).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
             <div className="ic"><i className="fa-solid fa-sliders" /></div>
-            <h3>Build your own package</h3>
-            <p>
-              IELTS, TOEFL or OET. Pick the skills, the number of live classes and your teacher —
-              priced line by line.
-            </p>
+            <h3>{endTitle}</h3>
+            <p>{endBody}</p>
             <div className="mt">
-              <span style={{ background: "var(--leaf-100)", color: "var(--leaf-800)" }}>From 4 classes</span>
-              <span style={{ background: "var(--leaf-100)", color: "var(--leaf-800)" }}>Choose your tutor</span>
+              {endBadges.map((badge) => (
+                <span key={badge} style={{ background: "var(--leaf-100)", color: "var(--leaf-800)" }}>{badge}</span>
+              ))}
             </div>
-            <span className="go">Open the builder <i className="fa-solid fa-arrow-right" /></span>
+            <span className="go">{endCtaLabel} <i className="fa-solid fa-arrow-right" /></span>
           </a>
         </div>
       </div>

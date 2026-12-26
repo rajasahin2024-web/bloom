@@ -63,6 +63,7 @@ def test_validate_sections_accepts_valid_typed_sections() -> None:
             "props": {
                 "brand": {"name": "Bloom", "tagline": "IELTS", "logo_url": "/x.png"},
                 "links": [{"label": "About", "href": "/about"}],
+                "mobile_links": [{"label": "Home", "href": "/"}],
                 "cta": {
                     "signin_href": "/login",
                     "signup_href": "/signup",
@@ -72,6 +73,57 @@ def test_validate_sections_accepts_valid_typed_sections() -> None:
         }
     ]
     assert section_schemas.validate_sections(sections) == []
+
+
+def test_validate_interactive_sections_validate_edited_list_shapes() -> None:
+    valid = [
+        {
+            "id": "rail",
+            "label": "Course rail",
+            "type": "course_rail",
+            "enabled": True,
+            "props": {
+                "courses": [
+                    {
+                        "id": "custom",
+                        "name": "Edited IELTS",
+                        "tier": "Core",
+                        "level": "C1",
+                        "weeks": 8,
+                        "price": "custom",
+                        "status": "published",
+                        "blurb": "Edited",
+                        "href": "/courses",
+                    }
+                ]
+            },
+        }
+    ]
+    assert section_schemas.validate_sections(valid) == []
+
+    invalid = [
+        {
+            "id": "stories",
+            "label": "Stories",
+            "type": "testimonial_scroll",
+            "enabled": True,
+            "props": {"testimonials": [{"id": "broken"}]},
+        }
+    ]
+    errors = section_schemas.validate_sections(invalid)
+    assert any("testimonials[0]" in e and "quote" in e for e in errors)
+
+    wrong_type = [
+        {
+            "id": "hero",
+            "label": "Hero",
+            "type": "home_hero_interactive",
+            "enabled": True,
+            "props": {"rotatingPhrases": "not-a-list"},
+        }
+    ]
+    errors = section_schemas.validate_sections(wrong_type)
+    assert any("rotatingPhrases: expected a list" in e for e in errors)
 
 
 def test_validate_sections_rejects_unknown_type() -> None:
@@ -232,7 +284,7 @@ _PNG_DATA_URL = (
 
 
 @requires_infra
-def test_media_upload_and_delete(
+def test_media_upload_requires_configured_bucket(
     admin_token: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(setup_service, "UPLOADS_DIR", tmp_path)
@@ -246,21 +298,10 @@ def test_media_upload_and_delete(
             "alt_text": "a test image",
         },
     )
-    assert resp.status_code == 201, resp.text
-    body = resp.json()
-    assert body["filename"] == "test.png"
-    assert body["url"].startswith("/uploads/cms/")
-    assert body["alt_text"] == "a test image"
-    media_id = body["id"]
-    assert (tmp_path / "cms").is_dir()
-    files = list((tmp_path / "cms").glob("*.png"))
-    assert len(files) == 1
-
-    resp = client.delete(
-        f"/api/cms/media/{media_id}", headers=_auth(admin_token)
-    )
-    assert resp.status_code == 204
-    assert not list((tmp_path / "cms").glob("*.png"))
+    assert resp.status_code == 503, resp.text
+    assert "bucket storage is not configured" in resp.json()["detail"]
+    if (tmp_path / "cms").exists():
+        assert not list((tmp_path / "cms").glob("*"))
 
 
 @requires_infra

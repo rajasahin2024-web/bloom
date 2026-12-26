@@ -606,6 +606,11 @@ def upload_media(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail=str(exc),
         ) from exc
+    except storage_service.StorageError as exc:
+        raise HTTPException(
+            status_code=exc.http_status,
+            detail=exc.detail,
+        ) from exc
     if payload.alt_text:
         media.alt_text = payload.alt_text
         db.commit()

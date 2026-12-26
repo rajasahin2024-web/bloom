@@ -911,9 +911,10 @@ SPECS: tuple[SettingSpec, ...] = (
         label="Store new uploads in R2",
         type="toggle",
         description=(
-            "When on (with credentials saved and a bucket selected), new "
-            "CMS media uploads go to Cloudflare R2 and are served via "
-            "/api/media/serve/. Off keeps the local uploads directory."
+            "Required for CMS media. When credentials and a bucket are "
+            "configured, image uploads are converted to WebP, stored in "
+            "Cloudflare R2 and served via /api/media/serve/. When off or "
+            "incomplete, uploads fail with an explicit storage error."
         ),
         default=False,
     ),

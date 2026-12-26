@@ -6,6 +6,8 @@
  * editor with add/remove/move. A deep-cloned draft holds all edits; Save
  * commits the draft back to the parent (which PATCHes the API).
  */
+import * as Dialog from "@radix-ui/react-dialog";
+import * as Switch from "@radix-ui/react-switch";
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent } from "react";
 import { SECTION_META } from "./sections/registry";
@@ -18,6 +20,7 @@ interface SiteEditorProps {
   onClose: () => void;
   onDelete: () => void;
   token: string;
+  canDelete?: boolean;
 }
 
 function clone<T>(v: T): T {
@@ -35,12 +38,33 @@ function set(obj: any, key: string, val: any): void {
   obj[key] = val;
 }
 
-export function SiteEditor({ section, onSave, onClose, onDelete, token }: SiteEditorProps) {
+type FieldPath = Array<string | number>;
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function setPath(obj: any, path: FieldPath, val: any): void {
+  let current = obj;
+  for (const [index, key] of path.slice(0, -1).entries()) {
+    if (current?.[key] == null) {
+      current[key] = typeof path[index + 1] === "number" ? [] : {};
+    }
+    current = current[key];
+  }
+  if (current != null && path.length) current[path[path.length - 1]] = val;
+}
+
+export function SiteEditor({
+  section,
+  onSave,
+  onClose,
+  onDelete,
+  token,
+  canDelete = true,
+}: SiteEditorProps) {
   const meta = SECTION_META[section.type];
   const [draft, setDraft] = useState<SiteSection>(() => clone(section));
   const upload = useMediaUpload(token);
   const fileRef = useRef<HTMLInputElement | null>(null);
-  const [uploadKey, setUploadKey] = useState<string | null>(null);
+  const [uploadPath, setUploadPath] = useState<FieldPath | null>(null);
   const [uploadErr, setUploadErr] = useState<string | null>(null);
 
   useEffect(() => {
@@ -59,8 +83,8 @@ export function SiteEditor({ section, onSave, onClose, onDelete, token }: SiteEd
     onSave(draft);
   }
 
-  function startUpload(key: string) {
-    setUploadKey(key);
+  function startUpload(path: FieldPath) {
+    setUploadPath(path);
     setUploadErr(null);
     fileRef.current?.click();
   }
@@ -68,65 +92,90 @@ export function SiteEditor({ section, onSave, onClose, onDelete, token }: SiteEd
   async function onFilePicked(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
-    if (!file || !uploadKey) return;
+    if (!file || !uploadPath) return;
     try {
       const url = await upload(file);
-      updateProps((p) => set(p, uploadKey, url));
+      updateProps((p) => setPath(p, uploadPath, url));
     } catch (err) {
       setUploadErr(err instanceof Error ? err.message : "Upload failed.");
     } finally {
-      setUploadKey(null);
+      setUploadPath(null);
     }
   }
 
   return (
-    <div className="site-editor" role="dialog" aria-label={`Edit ${section.label}`}>
-      <div className="site-editor-head">
-        <b>{section.label}</b>
-        <label className="site-edit-vis">
-          <input
-            type="checkbox"
-            checked={draft.enabled}
-            onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })}
-          />
-          Visible
-        </label>
-        <div className="site-editor-head-btns">
-          <button type="button" className="adm-btn adm-btn-g" onClick={onClose}>
-            Close
-          </button>
-          <button type="button" className="adm-btn" onClick={onDelete}>
-            Delete section
-          </button>
-          <button type="button" className="adm-btn adm-btn-p" onClick={handleSave}>
-            Save
-          </button>
-        </div>
-      </div>
-      <div className="site-editor-body">
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          style={{ display: "none" }}
-          onChange={onFilePicked}
-        />
-        {uploadErr && <div className="site-edit-err">{uploadErr}</div>}
-        {meta?.fields.map((f) => (
-          <FieldRenderer
-            key={f.key}
-            spec={f}
-            value={get(draft.props, f.key)}
-            onChange={(v) => updateProps((p) => set(p, f.key, v))}
-            onUpload={(key) => startUpload(key)}
-          />
-        ))}
-        <AnimationEditor
-          animation={draft.animation}
-          onChange={(a) => setDraft({ ...draft, animation: a })}
-        />
-      </div>
-    </div>
+    <Dialog.Root open onOpenChange={(open) => {
+      if (!open) onClose();
+    }}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="site-editor-overlay" />
+        <Dialog.Content className="site-editor">
+          <div className="site-editor-head">
+            <div className="site-editor-heading">
+              <Dialog.Title>{section.label}</Dialog.Title>
+              <Dialog.Description>
+                Edit text, images, links and visibility — changes go live only after Save.
+              </Dialog.Description>
+            </div>
+            <label className="site-edit-vis">
+              <Switch.Root
+                className="ui-switch"
+                checked={draft.enabled}
+                onCheckedChange={(checked) => setDraft({ ...draft, enabled: checked })}
+                aria-label="Section visible"
+              >
+                <Switch.Thumb className="ui-switch-thumb" />
+              </Switch.Root>
+              <span>Visible</span>
+            </label>
+            <div className="site-editor-head-btns">
+              <button type="button" className="ui-btn ui-btn-outline" onClick={onClose}>
+                Cancel
+              </button>
+              {canDelete && (
+                <button type="button" className="ui-btn ui-btn-danger" onClick={onDelete}>
+                  Delete
+                </button>
+              )}
+              <button type="button" className="ui-btn ui-btn-primary" onClick={handleSave}>
+                Save changes
+              </button>
+            </div>
+          </div>
+          <div className="site-editor-body">
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              style={{ display: "none" }}
+              onChange={onFilePicked}
+            />
+            {uploadErr && <div className="site-edit-err">{uploadErr}</div>}
+            {meta?.fields.map((f) => (
+              <FieldRenderer
+                key={f.key}
+                spec={f}
+                value={get(draft.props, f.key)}
+                onChange={(v) => updateProps((p) => set(p, f.key, v))}
+                onUpload={(path) => startUpload(path)}
+              />
+            ))}
+            <AnimationEditor
+              animation={draft.animation}
+              onChange={(a) => setDraft({ ...draft, animation: a })}
+            />
+          </div>
+          <div className="site-editor-mobilebar">
+            <button type="button" className="ui-btn ui-btn-outline" onClick={onClose}>
+              Cancel
+            </button>
+            <button type="button" className="ui-btn ui-btn-primary" onClick={handleSave}>
+              Save changes
+            </button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 
@@ -141,7 +190,7 @@ function FieldRenderer({
   value: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onChange: (v: any) => void;
-  onUpload: (key: string) => void;
+  onUpload: (path: FieldPath) => void;
 }) {
   if (spec.list) {
     return (
@@ -185,17 +234,19 @@ function ScalarField({
   value: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onChange: (v: any) => void;
-  onUpload: (key: string) => void;
+  onUpload: (path: FieldPath) => void;
 }) {
   const label = <span>{spec.label}</span>;
   if (spec.kind === "toggle") {
     return (
       <label className="site-edit-f site-edit-toggle">
-        <input
-          type="checkbox"
+        <Switch.Root
+          className="ui-switch"
           checked={!!value}
-          onChange={(e) => onChange(e.target.checked)}
-        />
+          onCheckedChange={onChange}
+        >
+          <Switch.Thumb className="ui-switch-thumb" />
+        </Switch.Root>
         {label}
       </label>
     );
@@ -235,15 +286,10 @@ function ScalarField({
           <img src={String(value)} alt={spec.label} className="site-edit-thumb" />
         ) : null}
         <div className="site-edit-img-btns">
-          <button type="button" className="adm-btn adm-btn-sm" onClick={() => onUpload(spec.key)}>
-            Upload
+          <button type="button" className="adm-btn adm-btn-sm" onClick={() => onUpload([spec.key])}>
+            Replace image
           </button>
-          <input
-            type="url"
-            placeholder="or paste URL"
-            value={String(value ?? "")}
-            onChange={(e) => onChange(e.target.value)}
-          />
+          <span className="site-edit-img-note">Stored in bucket storage as optimized WebP.</span>
           {value ? (
             <button type="button" className="adm-btn adm-btn-sm" onClick={() => onChange("")}>
               Clear
@@ -253,14 +299,16 @@ function ScalarField({
       </div>
     );
   }
-  const type = spec.kind === "url" ? "url" : "text";
+  const type = spec.kind === "url" ? "url" : spec.kind === "number" ? "number" : "text";
   return (
     <label className="site-edit-f">
       {label}
       <input
         type={type}
         value={String(value ?? "")}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) =>
+          onChange(spec.kind === "number" ? Number(e.target.value) : e.target.value)
+        }
       />
     </label>
   );
@@ -277,7 +325,7 @@ function GroupField({
   value: Record<string, any>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onChange: (v: any) => void;
-  onUpload: (key: string) => void;
+  onUpload: (path: FieldPath) => void;
 }) {
   return (
     <div className="site-edit-group">
@@ -288,7 +336,7 @@ function GroupField({
           spec={f}
           value={value[f.key]}
           onChange={(v) => onChange({ ...value, [f.key]: v })}
-          onUpload={onUpload}
+          onUpload={(path) => onUpload([spec.key, ...path])}
         />
       ))}
     </div>
@@ -306,7 +354,7 @@ function ListField({
   value: any[];
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onChange: (v: any[]) => void;
-  onUpload: (key: string) => void;
+  onUpload: (path: FieldPath) => void;
 }) {
   function update(i: number, v: unknown) {
     const next = [...value];
@@ -324,9 +372,13 @@ function ListField({
     onChange(next);
   }
   function add() {
+    if (!spec.itemFields?.length) {
+      onChange([...value, typeof value[0] === "number" ? 0 : ""]);
+      return;
+    }
     const item: Record<string, unknown> = {};
-    spec.itemFields?.forEach((f) => {
-      item[f.key] = f.kind === "toggle" ? false : f.list ? [] : "";
+    spec.itemFields.forEach((f) => {
+      item[f.key] = f.kind === "toggle" ? false : f.kind === "number" ? 0 : f.list ? [] : "";
     });
     onChange([...value, item]);
   }
@@ -350,16 +402,29 @@ function ListField({
               ✕
             </button>
           </div>
-          {spec.itemFields?.map((f) => (
-            <FieldRenderer
-              key={f.key}
-              spec={f}
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              value={(item as any)[f.key]}
-              onChange={(v) => update(i, { ...item, [f.key]: v })}
-              onUpload={onUpload}
-            />
-          ))}
+          {spec.itemFields?.length ? (
+            spec.itemFields.map((f) => (
+              <FieldRenderer
+                key={f.key}
+                spec={f}
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                value={(item as any)[f.key]}
+                onChange={(v) => update(i, { ...item, [f.key]: v })}
+                onUpload={(path) => onUpload([spec.key, i, ...path])}
+              />
+            ))
+          ) : (
+            <label className="site-edit-f">
+              <span>Value</span>
+              <input
+                type={typeof item === "number" ? "number" : "text"}
+                value={String(item ?? "")}
+                onChange={(e) =>
+                  update(i, typeof item === "number" ? Number(e.target.value) : e.target.value)
+                }
+              />
+            </label>
+          )}
         </div>
       ))}
       <button type="button" className="adm-btn adm-btn-sm" onClick={add}>

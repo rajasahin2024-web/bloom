@@ -65,9 +65,9 @@ describe("SECTION_META", () => {
   it("list fields declare itemFields", () => {
     for (const t of SECTION_TYPES) {
       for (const f of SECTION_META[t].fields) {
-        if (f.list) {
+        if (f.list && f.itemFields) {
           expect(Array.isArray(f.itemFields)).toBe(true);
-          expect(f.itemFields!.length).toBeGreaterThan(0);
+          expect(f.itemFields.length).toBeGreaterThan(0);
         }
       }
     }

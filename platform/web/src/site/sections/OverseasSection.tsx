@@ -31,6 +31,7 @@ interface OverseasProps {
   stats?: { value: string; label: string }[];
   cta?: { label: string; href: string; icon?: string };
   cta_note?: string;
+  requirements_prefix?: string;
 }
 
 export function OverseasSection({ props }: { props: OverseasProps }) {
@@ -47,6 +48,7 @@ export function OverseasSection({ props }: { props: OverseasProps }) {
     stats,
     cta,
     cta_note,
+    requirements_prefix,
   } = props;
   return (
     <Section variant={variant === "paper" ? "paper" : "dark"} id="overseas">
@@ -149,7 +151,7 @@ export function OverseasSection({ props }: { props: OverseasProps }) {
                     <b>{u.name}</b>
                     <span>{u.course}</span>
                     <div className="req">
-                      Needs {u.ielts}
+                      {requirements_prefix ?? "Needs"} {u.ielts}
                       {u.per_skill ? ` · ${u.per_skill}` : ""}
                     </div>
                   </div>

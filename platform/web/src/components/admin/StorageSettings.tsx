@@ -677,7 +677,7 @@ export function StorageSettings({ session }: { session: AdminSession }) {
           {unreachable && (
             <div className="adm-store-warn" role="alert">
               <b>R2 is unreachable.</b> The saved credentials did not answer on
-              the last check — uploads are falling back to local disk. Verify
+              the last check — image uploads will fail loudly instead of falling back to local disk. Verify
               the keys below or your Cloudflare account status, then re-check.
             </div>
           )}
@@ -1094,8 +1094,8 @@ export function StorageSettings({ session }: { session: AdminSession }) {
             <h3 id="adm-disc-t">Disconnect R2?</h3>
             <p>
               Saved credentials and the active bucket selection are cleared.
-              Uploads fall back to local disk until you reconnect — existing
-              objects are not deleted from Cloudflare.
+              Image uploads will fail until you reconnect — existing objects
+              are not deleted from Cloudflare.
             </p>
             <div className="adm-modal-act">
               <button

@@ -20,6 +20,9 @@ interface SideSpec {
   right?: string;
   why?: string;
   bands?: { label?: string; score?: string; pct?: number; tone?: string }[];
+  wrong_label?: string;
+  why_label?: string;
+  bands_label?: string;
 }
 
 interface RichBlockProps {
@@ -87,7 +90,7 @@ function FeedbackCard({ side }: { side: SideSpec }) {
           })}
         </div>
       )}
-      <div style={{ ...SIDE_LABEL, marginBottom: 11 }}>What you wrote</div>
+      <div style={{ ...SIDE_LABEL, marginBottom: 11 }}>{side.wrong_label ?? "What you wrote"}</div>
       <div
         style={{
           background: "var(--coral-soft)",
@@ -122,12 +125,12 @@ function FeedbackCard({ side }: { side: SideSpec }) {
             paddingLeft: 2,
           }}
         >
-          <b style={{ color: "var(--ink-2)" }}>Why:</b> {side.why}
+          <b style={{ color: "var(--ink-2)" }}>{side.why_label ?? "Why:"}</b> {side.why}
         </div>
       )}
       {(side.bands ?? []).length > 0 && (
         <div style={{ marginTop: 22, paddingTop: 20, borderTop: "1px solid var(--line)" }}>
-          <div style={{ ...SIDE_LABEL, marginBottom: 13 }}>Your bands</div>
+          <div style={{ ...SIDE_LABEL, marginBottom: 13 }}>{side.bands_label ?? "Your bands"}</div>
           {(side.bands ?? []).map((b, i) => (
             <div
               key={i}

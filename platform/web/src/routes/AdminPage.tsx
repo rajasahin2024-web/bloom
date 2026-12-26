@@ -25,6 +25,8 @@ import { StorageSettings } from "@/components/admin/StorageSettings";
 import { MailEngine } from "@/components/admin/MailEngine";
 import { fetchMe, refreshSession } from "@/lib/auth";
 import type { AdminSession } from "@/lib/auth";
+import "@/styles/bloom-login.css";
+import "@/styles/admin.css";
 
 export function AdminPage() {
   const [session, setSession] = useState<AdminSession | null>(null);

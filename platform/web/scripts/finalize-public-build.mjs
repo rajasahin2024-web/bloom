@@ -3,11 +3,11 @@
  * Preserve the React application entry separately from the public prototype
  * home document in production builds.
  *
- * Vite must emit index.html as the React entry during the build. The public
- * prototype, however, uses index.html as its home link target. After the
- * build we therefore keep the React entry at app.html (used only as the
- * nginx fallback for /admin and /setup) and replace dist/index.html with the
- * generated prototype home document.
+ * Vite emits index.html as the React entry. The home page is React-owned
+ * because it is CMS-driven and section-editable; we additionally copy the
+ * same entry to app.html for extensionless nginx fallbacks (/admin, /setup).
+ * The generated prototype home remains available as prototype-index.html
+ * for comparison and rollback, but is no longer the public `/` document.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -24,5 +24,4 @@ for (const file of [reactEntry, publicHome]) {
 }
 
 fs.copyFileSync(reactEntry, appEntry);
-fs.copyFileSync(publicHome, reactEntry);
-console.log("Finalized public build: React entry at app.html; index.html is prototype home.");
+console.log("Finalized public build: React entry at index.html and app.html; static home preserved as prototype-index.html.");

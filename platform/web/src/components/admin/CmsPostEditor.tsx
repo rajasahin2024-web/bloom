@@ -562,8 +562,8 @@ export function CmsPostEditor({ session }: { session: AdminSession }) {
                   autoresize_bottom_margin: 32,
                   branding: false,
                   promotion: false,
-                  // Body images go through the CMS media store so they share
-                  // the same backend (local disk today, R2 when configured).
+                  // Body images go through the CMS media store: server-side
+                  // WebP conversion, then the configured bucket with no local fallback.
                   images_upload_handler: (blobInfo) =>
                     uploadMediaFile(
                       token,

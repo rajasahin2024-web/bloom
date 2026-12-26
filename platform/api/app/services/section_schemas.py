@@ -18,14 +18,21 @@ _ANY = object()
 # requires those keys; a list spec ``[<item-spec>]`` requires a list whose
 # items match ``<item-spec>`` (a dict of required keys).
 SECTION_TYPES: dict[str, dict[str, Any]] = {
+    "announcement_bar": {
+        "text": _ANY,
+        "cta_label": _ANY,
+        "href": _ANY,
+    },
     "nav": {
         "brand": {"name": _ANY, "tagline": _ANY, "logo_url": _ANY},
         "links": [{"label": _ANY, "href": _ANY}],
+        "mobile_links": [{"label": _ANY, "href": _ANY}],
         "cta": {"signin_href": _ANY, "signup_href": _ANY, "signup_label": _ANY},
     },
-    # Interactive marketing widgets ported from the updated prototype. Their
-    # data is intentionally bundled in the frontend reference dataset rather
-    # than edited as dozens of CMS fields; heading overrides stay permissive.
+    # Interactive homepage widgets. Their content is CMS-editable; because
+    # every prop has a frontend default, individual keys are optional. The
+    # structural list shapes are validated separately below so malformed CMS
+    # content cannot break the scroll/rotation animations.
     "home_hero_interactive": {},
     "journey": {},
     "testimonial_scroll": {},
@@ -201,9 +208,18 @@ SECTION_TYPES: dict[str, dict[str, Any]] = {
         "form_enabled": _ANY,
     },
     "footer": {
+        "brand": {
+            "name": _ANY,
+            "tagline": _ANY,
+            "logo_url": _ANY,
+            "blurb_title": _ANY,
+            "blurb": _ANY,
+        },
         "columns": [{"heading": _ANY, "links": [{"label": _ANY, "href": _ANY}]}],
         "social": [{"icon": _ANY, "href": _ANY}],
         "copyright": _ANY,
+        "legal": _ANY,
+        "legal_links": [{"label": _ANY, "href": _ANY}],
     },
     # ── TEC-134: section types for the 11 remaining prototype pages ──
     # The nine-band scale on /ielts. Each row is a coloured band chip with
@@ -449,6 +465,64 @@ SECTION_TYPES: dict[str, dict[str, Any]] = {
     },
 }
 
+# Optional structural validation for the interactive homepage sections. Top-
+# level keys may be absent (the component defaults fill them), but when an
+# admin edits a list it must carry the shape the animation code iterates over.
+_INTERACTIVE_OPTIONAL_LISTS: dict[str, dict[str, Any]] = {
+    "home_hero_interactive": {
+        "rotatingPhrases": [_ANY],
+        "heroStats": [
+            {"to": _ANY, "decimals": _ANY, "prefix": _ANY, "suffix": _ANY, "label": _ANY}
+        ],
+        "liveTiles": [{"initials": _ANY, "name": _ANY, "color": _ANY}],
+        "chatMessageSources": [{"author": _ANY, "text": _ANY, "teacher": _ANY}],
+        "reactionSources": [{"icon": _ANY, "color": _ANY}],
+        "tickets": [
+            {"code": _ANY, "city": _ANY, "course": _ANY, "band": _ANY, "seat": _ANY}
+        ],
+        "cueCards": [_ANY],
+        "bandValues": [_ANY],
+        "joiners": [{"name": _ANY, "place": _ANY, "action": _ANY}],
+        "joinerAvatars": [{"label": _ANY, "color": _ANY}],
+        "marqueeDestinations": [_ANY],
+    },
+    "journey": {
+        "steps": [
+            {"icon": _ANY, "title": _ANY, "body": _ANY, "miniIcon": _ANY, "mini": _ANY}
+        ],
+    },
+    "testimonial_scroll": {
+        "testimonials": [
+            {
+                "id": _ANY,
+                "name": _ANY,
+                "from": _ANY,
+                "outcome": _ANY,
+                "start": _ANY,
+                "end": _ANY,
+                "status": _ANY,
+                "featured": _ANY,
+                "quote": _ANY,
+            }
+        ],
+    },
+    "course_rail": {
+        "endBadges": [_ANY],
+        "courses": [
+            {
+                "id": _ANY,
+                "name": _ANY,
+                "tier": _ANY,
+                "level": _ANY,
+                "weeks": _ANY,
+                "price": _ANY,
+                "status": _ANY,
+                "blurb": _ANY,
+            }
+        ],
+    },
+}
+
 _ANIMATION_TYPES = ("fade", "slide", "none", "marquee-ltr")
 
 _REQUIRED_SECTION_KEYS = ("id", "label", "type", "enabled", "props")
@@ -516,6 +590,9 @@ def validate_section(section: dict[str, Any]) -> list[str]:
         errors.append(f"section '{sid}': props must be an object")
         return errors
     _check_shape(SECTION_TYPES[stype], props, f"section '{sid}'.props", errors)
+    for key, list_spec in _INTERACTIVE_OPTIONAL_LISTS.get(stype, {}).items():
+        if key in props:
+            _check_shape(list_spec, props[key], f"section '{sid}'.props.{key}", errors)
     _validate_animation(section, errors)
     return errors
 
