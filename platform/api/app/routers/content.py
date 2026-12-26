@@ -5,6 +5,7 @@ No auth. Only `status=published` rows are exposed; draft content is invisible.
 
 from __future__ import annotations
 
+import copy
 import json
 from datetime import UTC, datetime
 from pathlib import Path
@@ -90,17 +91,70 @@ def _merge_missing_seed_values(existing: Any, seeded: Any) -> bool:
     return changed
 
 
+def _insert_missing_nav_seed_link(
+    links: list[Any], seed_links: list[Any], href: str
+) -> bool:
+    if any(isinstance(link, dict) and link.get("href") == href for link in links):
+        return False
+    seed_index = next(
+        (
+            index
+            for index, link in enumerate(seed_links)
+            if isinstance(link, dict) and link.get("href") == href
+        ),
+        None,
+    )
+    if seed_index is None:
+        return False
+    insert_at = len(links)
+    for later in seed_links[seed_index + 1 :]:
+        if not isinstance(later, dict):
+            continue
+        found = next(
+            (
+                index
+                for index, link in enumerate(links)
+                if isinstance(link, dict) and link.get("href") == later.get("href")
+            ),
+            None,
+        )
+        if found is not None:
+            insert_at = found
+            break
+    links.insert(insert_at, dict(seed_links[seed_index]))
+    return True
+
+
+def _merge_static_parity_nav_links(
+    props: dict[str, Any], seed_props: dict[str, Any]
+) -> bool:
+    if props.get("_seed_nav_static_parity_migrated"):
+        return False
+    props["_seed_nav_static_parity_migrated"] = True
+    changed = True
+    for key, href in (("links", "/contact"), ("mobile_links", "/careers")):
+        links = props.get(key)
+        seed_links = seed_props.get(key)
+        if not isinstance(links, list) or not isinstance(seed_links, list):
+            continue
+        changed = _insert_missing_nav_seed_link(links, seed_links, href) or changed
+    return changed
+
+
 def _merge_section_with_seed(
     existing: dict[str, Any], seeded: dict[str, Any]
 ) -> tuple[dict[str, Any], bool]:
-    updated = dict(existing)
+    updated = copy.deepcopy(existing)
     changed = False
     if updated.get("type") != seeded.get("type"):
         updated["type"] = seeded.get("type")
         updated["label"] = seeded.get("label", updated.get("label"))
         changed = True
     props = dict(updated.get("props") or {})
-    if _merge_missing_seed_values(props, seeded.get("props") or {}):
+    seed_props = seeded.get("props") or {}
+    if _merge_missing_seed_values(props, seed_props):
+        changed = True
+    if updated.get("type") == "nav" and _merge_static_parity_nav_links(props, seed_props):
         changed = True
     updated["props"] = props
     return updated, changed

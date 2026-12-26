@@ -12,6 +12,10 @@ interface NavProps {
 export function NavSection({ props }: { props: NavProps }) {
   const { brand, links, mobile_links, cta } = props;
   const mob = mobile_links ?? links;
+  const primaryLinks = links.slice(0, 5);
+  const overflowLinks = links.slice(5);
+  const pathname = typeof window === "undefined" ? "/" : window.location.pathname;
+  const overflowActive = overflowLinks.some((link) => link.href === pathname);
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
@@ -33,6 +37,7 @@ export function NavSection({ props }: { props: NavProps }) {
   // The burger is hidden ≥941px; force-close if the viewport crosses the
   // breakpoint while the drawer is open so it can't stay pinned off-screen.
   useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
     const mq = window.matchMedia("(min-width: 941px)");
     const onChange = () => {
       if (mq.matches) setOpen(false);
@@ -57,11 +62,37 @@ export function NavSection({ props }: { props: NavProps }) {
             </div>
           </a>
           <div className="links">
-            {links.map((l) => (
-              <a key={l.href + l.label} href={l.href}>
+            {primaryLinks.map((l) => (
+              <a
+                key={l.href + l.label}
+                href={l.href}
+                className={pathname === l.href ? "on" : undefined}
+              >
                 {l.label}
               </a>
             ))}
+            {overflowLinks.length > 0 && (
+              <div className="nav-more">
+                <button
+                  type="button"
+                  className={`nav-more-toggle${overflowActive ? " on" : ""}`}
+                  aria-label="More navigation links"
+                >
+                  More <Icon name="chevron-down" size={9} />
+                </button>
+                <div className="nav-menu">
+                  {overflowLinks.map((l) => (
+                    <a
+                      key={l.href + l.label}
+                      href={l.href}
+                      className={pathname === l.href ? "on" : undefined}
+                    >
+                      {l.label}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
           <div className="nav-cta">
             <a className="btn btn-ghost btn-sm" href={cta.signin_href}>

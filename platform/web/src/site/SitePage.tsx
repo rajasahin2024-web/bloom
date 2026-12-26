@@ -84,7 +84,6 @@ export function SitePage({ slug: slugProp }: { slug?: string }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const [undoDeleteId, setUndoDeleteId] = useState<string | null>(null);
 
   const page = bundle?.page ?? null;
 
@@ -152,12 +151,11 @@ export function SitePage({ slug: slugProp }: { slug?: string }) {
     const t = window.setTimeout(
       () => {
         setNote(null);
-        setUndoDeleteId(null);
       },
-      undoDeleteId ? 8000 : 3500,
+      3500,
     );
     return () => window.clearTimeout(t);
-  }, [note, undoDeleteId]);
+  }, [note]);
 
   const sections = useMemo(
     () => (page?.sections ?? []).filter((s) => s.type !== "nav" && s.type !== "footer"),
@@ -171,10 +169,8 @@ export function SitePage({ slug: slugProp }: { slug?: string }) {
     () => sections.filter((s) => s.deleted_at),
     [sections],
   );
-  const undoDeleteSection = sections.find((s) => s.id === undoDeleteId) ?? null;
   const current =
     [...sections, ...chromeSections].find((s) => s.id === openId) ?? null;
-  const currentIsChrome = chromeSections.some((s) => s.id === current?.id);
 
   async function persist(
     target: "page" | "chrome",
@@ -212,26 +208,11 @@ export function SitePage({ slug: slugProp }: { slug?: string }) {
     if (await persist(target, next, true)) setOpenId(null);
   }
 
-  async function handleDelete() {
-    if (!current || currentIsChrome) return;
-    const deleted: SiteSection = {
-      ...current,
-      deleted_at: new Date().toISOString(),
-    };
-    const next = sections.map((s) => (s.id === current.id ? deleted : s));
-    if (await persist("page", next, false)) {
-      setOpenId(null);
-      setUndoDeleteId(current.id);
-      setNote(`Deleted “${current.label}”.`);
-    }
-  }
-
   async function restoreSection(section: SiteSection) {
     const restored: SiteSection = { ...section };
     delete restored.deleted_at;
     const next = sections.map((s) => (s.id === section.id ? restored : s));
     if (await persist("page", next, false)) {
-      setUndoDeleteId(null);
       setNote(`Restored “${section.label}” — live again.`);
     }
   }
@@ -376,25 +357,14 @@ export function SitePage({ slug: slugProp }: { slug?: string }) {
           <SiteEditor
             section={current}
             token={adminToken}
-            canDelete={!currentIsChrome}
             onSave={(updated) => void handleSave(updated)}
             onClose={() => setOpenId(null)}
-            onDelete={() => void handleDelete()}
           />
         </Suspense>
       )}
       {note && (
         <div className="adm-toast">
           <span>{note}</span>
-          {undoDeleteSection && (
-            <button
-              type="button"
-              className="adm-toast-action"
-              onClick={() => void restoreSection(undoDeleteSection)}
-            >
-              Undo
-            </button>
-          )}
         </div>
       )}
       {saving && <div className="adm-toast">Saving…</div>}

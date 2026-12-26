@@ -18,9 +18,7 @@ interface SiteEditorProps {
   section: SiteSection;
   onSave: (updated: SiteSection) => void;
   onClose: () => void;
-  onDelete: () => void;
   token: string;
-  canDelete?: boolean;
 }
 
 function clone<T>(v: T): T {
@@ -56,9 +54,7 @@ export function SiteEditor({
   section,
   onSave,
   onClose,
-  onDelete,
   token,
-  canDelete = true,
 }: SiteEditorProps) {
   const meta = SECTION_META[section.type];
   const [draft, setDraft] = useState<SiteSection>(() => clone(section));
@@ -114,7 +110,7 @@ export function SiteEditor({
             <div className="site-editor-heading">
               <Dialog.Title>{section.label}</Dialog.Title>
               <Dialog.Description>
-                Edit text, images, links and visibility — changes go live only after Save.
+                Edit text, images, links and visibility — changes go live only after Save. Turn Visible off to hide a section safely.
               </Dialog.Description>
             </div>
             <label className="site-edit-vis">
@@ -132,11 +128,6 @@ export function SiteEditor({
               <button type="button" className="ui-btn ui-btn-outline" onClick={onClose}>
                 Cancel
               </button>
-              {canDelete && (
-                <button type="button" className="ui-btn ui-btn-danger" onClick={onDelete}>
-                  Delete
-                </button>
-              )}
               <button type="button" className="ui-btn ui-btn-primary" onClick={handleSave}>
                 Save changes
               </button>

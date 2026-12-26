@@ -206,6 +206,76 @@ def test_site_chrome_database_edits_drive_public_chrome(db_session: object) -> N
 
 
 @requires_infra
+def test_site_chrome_migration_restores_static_nav_parity_without_reordering(
+    db_session: object,
+) -> None:
+    seed_path = Path(__file__).resolve().parents[1] / "seed" / "site_chrome_sections.json"
+    seed = json.loads(seed_path.read_text(encoding="utf-8"))
+    seed_nav = next(section for section in seed["sections"] if section["type"] == "nav")
+    links_without_contact = [
+        dict(link)
+        for link in seed_nav["props"]["links"]
+        if link["href"] != "/contact"
+    ]
+    mobile_without_careers = [
+        dict(link)
+        for link in seed_nav["props"]["mobile_links"]
+        if link["href"] != "/careers"
+    ]
+    row = CmsPage(
+        slug="site-chrome",
+        title="Shared site chrome",
+        status=CmsStatus.published,
+        sections=[
+            {
+                "id": "site_nav",
+                "label": "Site navigation",
+                "type": "nav",
+                "enabled": True,
+                "animation": None,
+                "props": {
+                    **seed_nav["props"],
+                    "links": links_without_contact,
+                    "mobile_links": mobile_without_careers,
+                },
+            }
+        ],
+    )
+    db_session.add(row)  # type: ignore[attr-defined]
+    db_session.commit()  # type: ignore[attr-defined]
+
+    _ensure_page(db_session, "site-chrome")  # type: ignore[arg-type]
+    db_session.refresh(row)  # type: ignore[attr-defined]
+    assert row.sections is not None
+    nav = next(section for section in row.sections if section["type"] == "nav")
+    links = nav["props"]["links"]
+    assert [link["href"] for link in links[:-1]] == [
+        link["href"] for link in links_without_contact
+    ]
+    assert links[-1] == {"label": "Contact", "href": "/contact"}
+    mobile_hrefs = [link["href"] for link in nav["props"]["mobile_links"]]
+    assert mobile_hrefs[-3:] == ["/about", "/careers", "/contact"]
+    assert nav["props"]["_seed_nav_static_parity_migrated"] is True
+
+    updated_sections = json.loads(json.dumps(row.sections))
+    updated_nav = next(section for section in updated_sections if section["type"] == "nav")
+    updated_nav["props"]["links"] = links[:-1]
+    updated_nav["props"]["mobile_links"] = [
+        link
+        for link in updated_nav["props"]["mobile_links"]
+        if link["href"] != "/careers"
+    ]
+    row.sections = updated_sections
+    db_session.commit()  # type: ignore[attr-defined]
+    _ensure_page(db_session, "site-chrome")  # type: ignore[arg-type]
+    db_session.refresh(row)  # type: ignore[attr-defined]
+    assert row.sections is not None
+    nav = next(section for section in row.sections if section["type"] == "nav")
+    assert "/contact" not in [link["href"] for link in nav["props"]["links"]]
+    assert "/careers" not in [link["href"] for link in nav["props"]["mobile_links"]]
+
+
+@requires_infra
 def test_seed_merge_fills_new_interactive_props_without_overwriting_edits(
     db_session: object,
 ) -> None:

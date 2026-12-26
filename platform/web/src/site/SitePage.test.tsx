@@ -79,7 +79,7 @@ const bundle = {
   chrome_page: null,
 };
 
-describe("SitePage section deletion recovery", () => {
+describe("SitePage section recovery and edit safety", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     Object.defineProperty(window, "matchMedia", {
@@ -106,11 +106,19 @@ describe("SitePage section deletion recovery", () => {
     });
   });
 
-  it("soft-deletes a section, shows trash, and undo restores it", async () => {
+  it("restores an existing deleted section from trash", async () => {
     const patchBodies: { sections: SiteSection[] }[] = [];
+    const tombstonedStats: SiteSection = {
+      ...statsSection,
+      deleted_at: "2026-12-26T00:00:00.000Z",
+    };
+    const recoveryBundle = {
+      ...bundle,
+      page: { ...page, sections: [tombstonedStats, ctaSection] },
+    };
     mockedApiFetch.mockImplementation((path, options) => {
       if (path.startsWith("/api/content/page-bundle/")) {
-        return Promise.resolve({ status: 200, data: bundle }) as never;
+        return Promise.resolve({ status: 200, data: recoveryBundle }) as never;
       }
       if (path === "/api/cms/pages/page-1" && options?.method === "PATCH") {
         const body = options.body as { sections: SiteSection[] };
@@ -131,35 +139,48 @@ describe("SitePage section deletion recovery", () => {
 
     expect(await screen.findByText("Edit mode")).toBeTruthy();
     fireEvent.click(screen.getByRole("switch"));
-    fireEvent.change(screen.getByLabelText("Choose section to edit"), {
-      target: { value: "sec_stats" },
-    });
-    fireEvent.click(await screen.findByText("Delete"));
+    expect(await screen.findByText("Deleted sections")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Restore" }));
 
     await waitFor(() => expect(patchBodies).toHaveLength(1));
     expect(patchBodies[0].sections).toHaveLength(2);
-    const deleted = patchBodies[0].sections.find((s) => s.id === "sec_stats");
-    expect(deleted?.deleted_at).toBeTruthy();
-    expect(await screen.findByText("Deleted sections")).toBeTruthy();
-    expect(screen.getByText(/Deleted “Stats strip”/)).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
-
-    await waitFor(() => expect(patchBodies).toHaveLength(2));
-    const restored = patchBodies[1].sections.find((s) => s.id === "sec_stats");
+    const restored = patchBodies[0].sections.find((s) => s.id === "sec_stats");
     expect(restored).toBeTruthy();
     expect("deleted_at" in (restored ?? {})).toBe(false);
     expect(await screen.findByText(/Restored “Stats strip”/)).toBeTruthy();
+  });
 
-    fireEvent.click(await screen.findByText("Edit — Stats strip"));
-    fireEvent.click(await screen.findByText("Delete"));
-    await waitFor(() => expect(patchBodies).toHaveLength(3));
-    fireEvent.click(await screen.findByRole("button", { name: "Restore" }));
+  it("does not expose a delete action inside the edit modal", async () => {
+    mockedApiFetch.mockImplementation((path) => {
+      if (path.startsWith("/api/content/page-bundle/")) {
+        return Promise.resolve({ status: 200, data: bundle }) as never;
+      }
+      return Promise.reject(new Error(`unexpected API call: ${path}`));
+    });
 
-    await waitFor(() => expect(patchBodies).toHaveLength(4));
-    const restoredFromTrash = patchBodies[3].sections.find((s) => s.id === "sec_stats");
-    expect(restoredFromTrash).toBeTruthy();
-    expect("deleted_at" in (restoredFromTrash ?? {})).toBe(false);
+    render(
+      <MemoryRouter>
+        <SitePage slug="home" />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText("Edit mode")).toBeTruthy();
+    fireEvent.click(screen.getByRole("switch"));
+    fireEvent.change(screen.getByLabelText("Choose section to edit"), {
+      target: { value: "sec_stats" },
+    });
+
+    expect((await screen.findAllByText("Save changes")).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
+    expect(screen.getByText(/Turn Visible off to hide a section safely/)).toBeTruthy();
+  });
+
+
+  it("uses clip rather than a scroll-container overflow on the site root", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/styles/site.css"), "utf8");
+    expect(css).toContain("overflow-x:clip");
+    expect(css).not.toContain("font-size:15px;line-height:1.6;overflow-x:hidden");
   });
 
   it("positions the first section edit chip below the fixed navbar", () => {

@@ -27,8 +27,47 @@ import {
 } from "./BlogGridSection";
 import { BlogFilterSection } from "./BlogFilterSection";
 import { AuthPageSection } from "./AuthPageSection";
+import { NavSection } from "./NavSection";
 
 const base = { eyebrow: "Eyebrow", heading: "Heading", lead: "Lead" };
+
+
+describe("NavSection", () => {
+  it("uses the organized static-site desktop menu with overflow links under More", () => {
+    const links = [
+      { label: "The exam", href: "/ielts" },
+      { label: "Platform", href: "/platform" },
+      { label: "Courses", href: "/courses" },
+      { label: "Build a package", href: "/packages" },
+      { label: "Results", href: "/results" },
+      { label: "Study abroad", href: "/abroad" },
+      { label: "Medical", href: "/medical" },
+      { label: "Blog", href: "/blog" },
+      { label: "About", href: "/about" },
+      { label: "Careers", href: "/careers" },
+      { label: "Contact", href: "/contact" },
+    ];
+    const { container } = render(
+      <NavSection
+        props={{
+          brand: { name: "Bloom", tagline: "IELTS Academy", logo_url: "" },
+          links,
+          mobile_links: [
+            { label: "Home", href: "/" },
+            ...links,
+          ],
+          cta: { signin_href: "/login", signup_href: "/signup", signup_label: "Start free" },
+        }}
+      />,
+    );
+
+    expect(container.querySelectorAll(".links > a")).toHaveLength(5);
+    expect(container.querySelector(".nav-more-toggle")?.textContent).toContain("More");
+    expect(
+      [...container.querySelectorAll(".nav-menu a")].map((link) => link.textContent),
+    ).toEqual(["Study abroad", "Medical", "Blog", "About", "Careers", "Contact"]);
+  });
+});
 
 describe("BandTableSection", () => {
   it("renders bandscale rows with score badges", () => {

@@ -51,7 +51,6 @@ describe("SiteEditor", () => {
         token="tok"
         onSave={vi.fn()}
         onClose={vi.fn()}
-        onDelete={vi.fn()}
       />,
     );
     expect(screen.getByText("Hero")).toBeTruthy();
@@ -67,7 +66,6 @@ describe("SiteEditor", () => {
         token="tok"
         onSave={onSave}
         onClose={vi.fn()}
-        onDelete={vi.fn()}
       />,
     );
 
@@ -85,21 +83,6 @@ describe("SiteEditor", () => {
     expect(saved.id).toBe("s1");
   });
 
-  it("delete calls onDelete", () => {
-    const onDelete = vi.fn();
-    render(
-      <SiteEditor
-        section={heroSection}
-        token="tok"
-        onSave={vi.fn()}
-        onClose={vi.fn()}
-        onDelete={onDelete}
-      />,
-    );
-    fireEvent.click(screen.getByText("Delete"));
-    expect(onDelete).toHaveBeenCalledTimes(1);
-  });
-
   it("add/remove card in a list field works", async () => {
     const onSave = vi.fn();
     render(
@@ -108,7 +91,6 @@ describe("SiteEditor", () => {
         token="tok"
         onSave={onSave}
         onClose={vi.fn()}
-        onDelete={vi.fn()}
       />,
     );
 
@@ -152,7 +134,6 @@ describe("SiteEditor", () => {
         token="tok"
         onSave={onSave}
         onClose={vi.fn()}
-        onDelete={vi.fn()}
       />,
     );
 
@@ -184,7 +165,6 @@ describe("SiteEditor", () => {
         token="tok"
         onSave={vi.fn()}
         onClose={onClose}
-        onDelete={vi.fn()}
       />,
     );
     fireEvent.click(screen.getAllByText("Cancel")[0]);

@@ -46,6 +46,7 @@ const PATHS: Record<string, string> = {
   "layer-group": "M8 2 1 6l7 4 7-4zM1 10l7 4 7-4M1 14l7 4 7-4",
   newspaper: "M2 3h10v10H2zM12 5h2v8h-2zM4 6h6M4 8h6M4 10h4",
   bars: "M2 4h12M2 8h12M2 12h12",
+  "chevron-down": "M3 6l5 5 5-5",
   language: "M2 3h12M8 3v10M5 6h6M4 9h6M3 12h4M9 12h4",
   lightbulb: "M8 1a5 5 0 0 0-3 9c1 1 1 2 1 3h4c0-1 0-2 1-3a5 5 0 0 0-3-9zM6 14h4",
   bullhorn: "M2 6h3l7-3v10l-7-3H2zM12 6v4M14 5v6",
