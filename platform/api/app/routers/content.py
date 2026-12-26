@@ -185,7 +185,7 @@ def _chrome_from_sections(
     Database values are authoritative; the bundled seed only fills a missing
     or malformed section so first paint can never lose the shell.
     """
-    chrome = json.loads(json.dumps(fallback))
+    chrome: dict[str, Any] = json.loads(json.dumps(fallback))
     for section in sections or []:
         if not isinstance(section, dict):
             continue

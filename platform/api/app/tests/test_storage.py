@@ -18,8 +18,8 @@ from typing import Any
 
 import psycopg
 import pytest
-from PIL import Image
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from app.core.security import create_access_token
 from app.main import app

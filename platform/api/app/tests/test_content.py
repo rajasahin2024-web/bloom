@@ -169,7 +169,9 @@ def test_page_bundle_returns_page_and_chrome_in_one_payload() -> None:
 @requires_infra
 def test_site_chrome_database_edits_drive_public_chrome(db_session: object) -> None:
     row = _ensure_page(db_session, "site-chrome")  # type: ignore[arg-type]
-    sections = [dict(section) for section in row.sections]  # type: ignore[attr-defined]
+    assert row is not None
+    assert row.sections is not None
+    sections = [dict(section) for section in row.sections]
     for section in sections:
         if section["type"] == "nav":
             section["props"] = {
@@ -179,7 +181,7 @@ def test_site_chrome_database_edits_drive_public_chrome(db_session: object) -> N
         if section["type"] == "announcement_bar":
             section["enabled"] = False
             section["props"] = {**section["props"], "text": "Edited announcement"}
-    row.sections = sections  # type: ignore[attr-defined]
+    row.sections = sections
     db_session.commit()  # type: ignore[attr-defined]
 
     resp = client.get("/api/content/site-chrome")
@@ -218,6 +220,7 @@ def test_seed_merge_fills_new_interactive_props_without_overwriting_edits(
 
     _ensure_home_page(db_session)
     db_session.refresh(row)  # type: ignore[attr-defined]
+    assert row.sections is not None
     props = row.sections[0]["props"]
     assert props["headingStart"] == "Admin edited heading"
     assert props["rotatingPhrases"]
@@ -253,6 +256,7 @@ def test_seed_merge_fills_nested_editor_keys_without_overwriting_edits(
 
     _ensure_home_page(db_session)
     db_session.refresh(row)  # type: ignore[attr-defined]
+    assert row.sections is not None
     side = row.sections[0]["props"]["side"]
     assert side["wrong"] == "Admin edited sentence"
     assert side["wrong_label"] == "What you wrote"

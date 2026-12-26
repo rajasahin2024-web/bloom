@@ -1210,6 +1210,7 @@ def test_engine_test_send_unconfigured(
                 "error": "unavailable",
             }
             audit = _audit_rows(db, "engine.test_send", admin_id)[0]
+            assert audit.detail is not None
             assert audit.detail["reason"] == "unconfigured"
     finally:
         _delete_user(db.scalar(select(User.email).where(User.id == uuid.UUID(admin_id))))
@@ -1363,6 +1364,7 @@ def test_admin_delete_mailbox(db: Session, redis_db1: Redis) -> None:
             assert prov.deleted == [box.localpart]
             assert _mail_row(db, box.id) is None
             audit = _audit_rows(db, "mailbox.delete", admin_id)[0]
+            assert audit.detail is not None
             assert audit.detail["localpart"] == box.localpart
 
             # engine never saw this row → not_found tolerated, mirror removed
@@ -1417,6 +1419,7 @@ def test_admin_send_test_mailbox(db: Session, redis_db1: Redis) -> None:
             assert inspector.sent[0]["to"] == "dest@example.dev"
             assert inspector.sent[0]["body"] == "hello body"
             audit = _audit_rows(db, "mailbox.send_test", admin_id)[0]
+            assert audit.detail is not None
             assert audit.detail["accepted"] is True
             assert "body" not in audit.detail  # content never audited
 
