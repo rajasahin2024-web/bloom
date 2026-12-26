@@ -131,7 +131,9 @@ describe("SitePage section deletion recovery", () => {
 
     expect(await screen.findByText("Edit mode")).toBeTruthy();
     fireEvent.click(screen.getByRole("switch"));
-    fireEvent.click(await screen.findByText("Edit — Stats strip"));
+    fireEvent.change(screen.getByLabelText("Choose section to edit"), {
+      target: { value: "sec_stats" },
+    });
     fireEvent.click(await screen.findByText("Delete"));
 
     await waitFor(() => expect(patchBodies).toHaveLength(1));

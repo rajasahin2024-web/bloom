@@ -274,6 +274,38 @@ export function SitePage({ slug: slugProp }: { slug?: string }) {
             <i />
           </button>
           <span>{editing ? "Click a section’s Edit chip" : "off"}</span>
+          {editing && (
+            <label className="site-edit-picker-label">
+              <span>Section</span>
+              <select
+                className="site-edit-picker"
+                defaultValue=""
+                aria-label="Choose section to edit"
+                onChange={(e) => {
+                  if (e.target.value) setOpenId(e.target.value);
+                  e.target.value = "";
+                }}
+              >
+                <option value="">Choose…</option>
+                <optgroup label="Page sections">
+                  {sections
+                    .filter((s) => !s.deleted_at)
+                    .map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.label}
+                      </option>
+                    ))}
+                </optgroup>
+                <optgroup label="Shared chrome">
+                  {chromeSections.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </label>
+          )}
         </div>
       )}
       <SiteChromeFrame
