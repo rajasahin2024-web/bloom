@@ -84,6 +84,7 @@ export function SitePage({ slug: slugProp }: { slug?: string }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [undoDeleteId, setUndoDeleteId] = useState<string | null>(null);
 
   const page = bundle?.page ?? null;
 
@@ -148,9 +149,15 @@ export function SitePage({ slug: slugProp }: { slug?: string }) {
 
   useEffect(() => {
     if (!note) return;
-    const t = window.setTimeout(() => setNote(null), 3500);
+    const t = window.setTimeout(
+      () => {
+        setNote(null);
+        setUndoDeleteId(null);
+      },
+      undoDeleteId ? 8000 : 3500,
+    );
     return () => window.clearTimeout(t);
-  }, [note]);
+  }, [note, undoDeleteId]);
 
   const sections = useMemo(
     () => (page?.sections ?? []).filter((s) => s.type !== "nav" && s.type !== "footer"),
@@ -160,6 +167,11 @@ export function SitePage({ slug: slugProp }: { slug?: string }) {
     () => bundle?.chrome_page?.sections ?? [],
     [bundle],
   );
+  const deletedSections = useMemo(
+    () => sections.filter((s) => s.deleted_at),
+    [sections],
+  );
+  const undoDeleteSection = sections.find((s) => s.id === undoDeleteId) ?? null;
   const current =
     [...sections, ...chromeSections].find((s) => s.id === openId) ?? null;
   const currentIsChrome = chromeSections.some((s) => s.id === current?.id);
@@ -202,8 +214,26 @@ export function SitePage({ slug: slugProp }: { slug?: string }) {
 
   async function handleDelete() {
     if (!current || currentIsChrome) return;
-    const next = sections.filter((s) => s.id !== current.id);
-    if (await persist("page", next, true)) setOpenId(null);
+    const deleted: SiteSection = {
+      ...current,
+      deleted_at: new Date().toISOString(),
+    };
+    const next = sections.map((s) => (s.id === current.id ? deleted : s));
+    if (await persist("page", next, false)) {
+      setOpenId(null);
+      setUndoDeleteId(current.id);
+      setNote(`Deleted “${current.label}”.`);
+    }
+  }
+
+  async function restoreSection(section: SiteSection) {
+    const restored: SiteSection = { ...section };
+    delete restored.deleted_at;
+    const next = sections.map((s) => (s.id === section.id ? restored : s));
+    if (await persist("page", next, false)) {
+      setUndoDeleteId(null);
+      setNote(`Restored “${section.label}” — live again.`);
+    }
   }
 
   function addSection(type: string) {
@@ -254,7 +284,7 @@ export function SitePage({ slug: slugProp }: { slug?: string }) {
       >
         <div className={editing ? "site-sections editing" : "site-sections"}>
           {sections
-            .filter((s) => s.enabled || editing)
+            .filter((s) => !s.deleted_at && (s.enabled || editing))
             .map((s) => {
               const C = SECTION_REGISTRY[s.type];
               return (
@@ -293,6 +323,19 @@ export function SitePage({ slug: slugProp }: { slug?: string }) {
               </select>
             </div>
           )}
+          {editing && deletedSections.length > 0 && (
+            <div className="site-deleted-sections">
+              <b>Deleted sections</b>
+              {deletedSections.map((s) => (
+                <div key={s.id} className="site-deleted-row">
+                  <span>{s.label}</span>
+                  <button type="button" onClick={() => void restoreSection(s)}>
+                    Restore
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </SiteChromeFrame>
 
@@ -308,7 +351,20 @@ export function SitePage({ slug: slugProp }: { slug?: string }) {
           />
         </Suspense>
       )}
-      {note && <div className="adm-toast">{note}</div>}
+      {note && (
+        <div className="adm-toast">
+          <span>{note}</span>
+          {undoDeleteSection && (
+            <button
+              type="button"
+              className="adm-toast-action"
+              onClick={() => void restoreSection(undoDeleteSection)}
+            >
+              Undo
+            </button>
+          )}
+        </div>
+      )}
       {saving && <div className="adm-toast">Saving…</div>}
     </>
   );

@@ -52,6 +52,7 @@ export interface SiteSection {
   type: string;
   enabled: boolean;
   animation: SectionAnimation | null;
+  deleted_at?: string | null;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   props: any;
 }

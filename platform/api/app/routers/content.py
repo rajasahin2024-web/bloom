@@ -56,6 +56,10 @@ _PAGE_SEEDS = {
     "site-chrome": "site_chrome_sections.json",
 }
 
+_RETIRED_SEED_SECTIONS = {
+    "home": {"sec_destinations"},
+}
+
 
 def _merge_missing_seed_values(existing: Any, seeded: Any) -> bool:
     """Fill newly introduced seed keys without overwriting admin edits.
@@ -86,6 +90,55 @@ def _merge_missing_seed_values(existing: Any, seeded: Any) -> bool:
     return changed
 
 
+def _merge_section_with_seed(
+    existing: dict[str, Any], seeded: dict[str, Any]
+) -> tuple[dict[str, Any], bool]:
+    updated = dict(existing)
+    changed = False
+    if updated.get("type") != seeded.get("type"):
+        updated["type"] = seeded.get("type")
+        updated["label"] = seeded.get("label", updated.get("label"))
+        changed = True
+    props = dict(updated.get("props") or {})
+    if _merge_missing_seed_values(props, seeded.get("props") or {}):
+        changed = True
+    updated["props"] = props
+    return updated, changed
+
+
+def _insert_missing_seed_sections(
+    merged: list[dict[str, Any]], seed_sections: list[dict[str, Any]]
+) -> bool:
+    changed = False
+    for seed_index, seeded in enumerate(seed_sections):
+        if not isinstance(seeded, dict):
+            continue
+        seed_id = seeded.get("id")
+        if not seed_id:
+            continue
+        if any(isinstance(item, dict) and item.get("id") == seed_id for item in merged):
+            continue
+        insert_at = len(merged)
+        for later in seed_sections[seed_index + 1 :]:
+            if not isinstance(later, dict):
+                continue
+            later_id = later.get("id")
+            found = next(
+                (
+                    index
+                    for index, item in enumerate(merged)
+                    if isinstance(item, dict) and item.get("id") == later_id
+                ),
+                None,
+            )
+            if found is not None:
+                insert_at = found
+                break
+        merged.insert(insert_at, json.loads(json.dumps(seeded)))
+        changed = True
+    return changed
+
+
 def _ensure_page(db: Session, slug: str) -> CmsPage | None:
     """Seed a site page from its bundled prototype export — idempotent.
 
@@ -106,27 +159,40 @@ def _ensure_page(db: Session, slug: str) -> CmsPage | None:
         row.sections[0]
     ):
         # Typed rows are authoritative, but newly introduced interactive-section
-        # content keys must still reach databases seeded before those sections
-        # became editable. Fill missing keys only; every admin-edited value wins.
-        seed_by_id = {
-            item.get("id"): item for item in seed.get("sections", []) if isinstance(item, dict)
-        }
+        # content must still reach databases seeded before those sections
+        # became editable. Fill missing seed data only; every admin-edited value wins.
+        seed_sections = [
+            item for item in seed.get("sections", []) if isinstance(item, dict)
+        ]
+        seed_by_id = {item.get("id"): item for item in seed_sections}
         changed = False
         merged_sections: list[dict[str, Any]] = []
         for existing in row.sections:
             if not isinstance(existing, dict):
-                merged_sections.append(existing)
                 continue
             seeded = seed_by_id.get(existing.get("id"))
-            if not seeded or seeded.get("type") != existing.get("type"):
-                merged_sections.append(existing)
-                continue
-            props = dict(existing.get("props") or {})
-            if _merge_missing_seed_values(props, seeded.get("props") or {}):
-                changed = True
-            updated = dict(existing)
-            updated["props"] = props
+            if seeded and (slug == "home" or seeded.get("type") == existing.get("type")):
+                updated, section_changed = _merge_section_with_seed(existing, seeded)
+                changed = section_changed or changed
+            else:
+                updated = dict(existing)
             merged_sections.append(updated)
+        if slug == "home" and _insert_missing_seed_sections(merged_sections, seed_sections):
+            changed = True
+        retired_ids = _RETIRED_SEED_SECTIONS.get(slug, set())
+        if retired_ids:
+            for index, existing in enumerate(merged_sections):
+                if existing.get("id") not in retired_ids:
+                    continue
+                props = dict(existing.get("props") or {})
+                if props.get("_seed_retired"):
+                    continue
+                props["_seed_retired"] = True
+                updated = dict(existing)
+                updated["props"] = props
+                updated["deleted_at"] = datetime.now(UTC).isoformat()
+                merged_sections[index] = updated
+                changed = True
         if changed:
             row.sections = merged_sections
             db.commit()

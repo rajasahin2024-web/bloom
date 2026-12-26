@@ -148,8 +148,17 @@ def test_seed_idempotency_preserves_typed_sections(
     _ensure_home_page(db_session)
     db_session.refresh(row)  # type: ignore[attr-defined]
     assert row.sections is not None
-    assert len(row.sections) == 1
+    seed_path = Path(__file__).resolve().parents[1] / "seed" / "home_sections.json"
+    seed = json.loads(seed_path.read_text(encoding="utf-8"))
+    assert len(row.sections) == 1 + len(seed["sections"])
     assert row.sections[0]["id"] == "custom"
+    assert row.sections[0]["props"]["heading"] == "custom heading"
+    assert len({section["id"] for section in row.sections}) == len(row.sections)
+
+    _ensure_home_page(db_session)
+    db_session.refresh(row)  # type: ignore[attr-defined]
+    assert row.sections is not None
+    assert len(row.sections) == 1 + len(seed["sections"])
 
 
 @requires_infra
@@ -257,11 +266,83 @@ def test_seed_merge_fills_nested_editor_keys_without_overwriting_edits(
     _ensure_home_page(db_session)
     db_session.refresh(row)  # type: ignore[attr-defined]
     assert row.sections is not None
-    side = row.sections[0]["props"]["side"]
+    difference = next(section for section in row.sections if section["id"] == "sec_difference")
+    side = difference["props"]["side"]
     assert side["wrong"] == "Admin edited sentence"
     assert side["wrong_label"] == "What you wrote"
     assert side["bands_label"] == "Your bands"
     assert side["bands"]
+
+
+@requires_infra
+def test_legacy_home_row_migrates_to_interactive_seed_and_recoverable_retirement(
+    db_session: object,
+) -> None:
+    row = CmsPage(
+        slug="home",
+        title="Home",
+        status=CmsStatus.published,
+        sections=[
+            {
+                "id": "hero",
+                "label": "Hero",
+                "type": "hero",
+                "enabled": True,
+                "animation": None,
+                "props": {"headline": "Admin edited legacy headline"},
+            },
+            {
+                "id": "sec_destinations",
+                "label": "Destinations",
+                "type": "destinations",
+                "enabled": True,
+                "animation": None,
+                "props": {"heading": "Admin edited destinations", "items": []},
+            },
+            {
+                "id": "sec_what",
+                "label": "What",
+                "type": "rich_block",
+                "enabled": True,
+                "animation": None,
+                "props": {},
+            },
+        ],
+    )
+    db_session.add(row)  # type: ignore[attr-defined]
+    db_session.commit()  # type: ignore[attr-defined]
+
+    _ensure_home_page(db_session)
+    db_session.refresh(row)  # type: ignore[attr-defined]
+    assert row.sections is not None
+    by_id = {section["id"]: section for section in row.sections}
+    assert by_id["hero"]["type"] == "home_hero_interactive"
+    assert by_id["hero"]["props"]["headline"] == "Admin edited legacy headline"
+    assert by_id["hero"]["props"]["headingStart"]
+    assert by_id["sec_stats"]["type"] == "stats_strip"
+    assert by_id["sec_journey"]["type"] == "journey"
+    assert by_id["sec_stories_scroll"]["type"] == "testimonial_scroll"
+    assert by_id["sec_course_rail"]["type"] == "course_rail"
+    assert by_id["sec_where_next"]["type"] == "where_next"
+    assert by_id["sec_destinations"]["deleted_at"]
+    assert by_id["sec_destinations"]["props"]["_seed_retired"] is True
+    assert by_id["sec_destinations"]["props"]["heading"] == "Admin edited destinations"
+
+    ids = [section["id"] for section in row.sections]
+    assert ids.index("sec_stats") < ids.index("sec_journey") < ids.index("sec_what")
+
+    restored = dict(by_id["sec_destinations"])
+    restored.pop("deleted_at", None)
+    row.sections = [
+        restored if section["id"] == "sec_destinations" else section
+        for section in row.sections
+    ]
+    db_session.commit()  # type: ignore[attr-defined]
+    _ensure_home_page(db_session)
+    db_session.refresh(row)  # type: ignore[attr-defined]
+    assert row.sections is not None
+    by_id = {section["id"]: section for section in row.sections}
+    assert "deleted_at" not in by_id["sec_destinations"]
 
 
 @requires_infra

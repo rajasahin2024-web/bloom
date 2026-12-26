@@ -711,6 +711,7 @@ def test_patch_page_validates_sections(admin_token: str) -> None:
             "label": "CTA",
             "type": "cta_strip",
             "enabled": True,
+            "deleted_at": "2026-12-26T00:00:00+00:00",
             "props": {
                 "heading": "h",
                 "body": "b",
@@ -724,6 +725,7 @@ def test_patch_page_validates_sections(admin_token: str) -> None:
         json={"sections": valid_sections},
     )
     assert resp.status_code == 200, resp.text
+    assert resp.json()["sections"][0]["deleted_at"] == "2026-12-26T00:00:00+00:00"
 
     invalid_sections = [
         {
