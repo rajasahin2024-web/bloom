@@ -83,77 +83,104 @@
           "Where marks go"
         ],
         "rows": [
-          [
-            {
-              "text": "Listening",
-              "sub": "Four recordings",
-              "bold": true
-            },
-            {
-              "text": "30 min",
-              "sub": "+10 transfer",
-              "mono": true
-            },
-            {
-              "text": "40",
-              "mono": true
-            },
-            "Two conversations and two monologues, from an everyday enquiry through to an academic lecture. Played once only.",
-            "Spelling and number formats — a correct answer written wrongly scores zero."
-          ],
-          [
-            {
-              "text": "Reading",
-              "sub": "Three passages",
-              "bold": true
-            },
-            {
-              "text": "60 min",
-              "sub": "no transfer time",
-              "mono": true
-            },
-            {
-              "text": "40",
-              "mono": true
-            },
-            "Academic: three long texts of increasing difficulty. General Training: notices, adverts and workplace documents.",
-            "Timing. You need roughly 200 words a minute to finish, and True/False/Not Given is the most-failed type."
-          ],
-          [
-            {
-              "text": "Writing",
-              "sub": "Two tasks",
-              "bold": true
-            },
-            {
-              "text": "60 min",
-              "sub": "20 + 40 split",
-              "mono": true
-            },
-            {
-              "text": "2 tasks",
-              "mono": true
-            },
-            "Task 1 — a report on a chart or process (Academic) or a letter (General). Task 2 — a 250-word argumentative essay, worth twice as much.",
-            "Answering a related question rather than the one asked. Task 2 has five question types and five different structures."
-          ],
-          [
-            {
-              "text": "Speaking",
-              "sub": "Three parts",
-              "bold": true
-            },
-            "11–14 min",
-            {
-              "text": "3 parts",
-              "mono": true
-            },
-            "Part 1 familiar questions, Part 2 a two-minute long turn from a cue card, Part 3 abstract discussion with the examiner.",
-            "Running out of things to say in Part 2, and one-line answers in Part 1 that cap you at Band 5."
-          ]
+          {
+            "cells": [
+              {
+                "text": "Listening",
+                "sub": "Four recordings",
+                "bold": true
+              },
+              {
+                "text": "30 min",
+                "sub": "+10 transfer",
+                "mono": true
+              },
+              {
+                "text": "40",
+                "mono": true
+              },
+              {
+                "text": "Two conversations and two monologues, from an everyday enquiry through to an academic lecture. Played once only."
+              },
+              {
+                "text": "Spelling and number formats — a correct answer written wrongly scores zero."
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "Reading",
+                "sub": "Three passages",
+                "bold": true
+              },
+              {
+                "text": "60 min",
+                "sub": "no transfer time",
+                "mono": true
+              },
+              {
+                "text": "40",
+                "mono": true
+              },
+              {
+                "text": "Academic: three long texts of increasing difficulty. General Training: notices, adverts and workplace documents."
+              },
+              {
+                "text": "Timing. You need roughly 200 words a minute to finish, and True/False/Not Given is the most-failed type."
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "Writing",
+                "sub": "Two tasks",
+                "bold": true
+              },
+              {
+                "text": "60 min",
+                "sub": "20 + 40 split",
+                "mono": true
+              },
+              {
+                "text": "2 tasks",
+                "mono": true
+              },
+              {
+                "text": "Task 1 — a report on a chart or process (Academic) or a letter (General). Task 2 — a 250-word argumentative essay, worth twice as much."
+              },
+              {
+                "text": "Answering a related question rather than the one asked. Task 2 has five question types and five different structures."
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "Speaking",
+                "sub": "Three parts",
+                "bold": true
+              },
+              {
+                "text": "11–14 min"
+              },
+              {
+                "text": "3 parts",
+                "mono": true
+              },
+              {
+                "text": "Part 1 familiar questions, Part 2 a two-minute long turn from a cue card, Part 3 abstract discussion with the examiner."
+              },
+              {
+                "text": "Running out of things to say in Part 2, and one-line answers in Part 1 that cap you at Band 5."
+              }
+            ]
+          }
         ],
         "footnote": "Total test time about 2 hours 45 minutes. Listening, Reading and Writing are sat in one sitting with no breaks; Speaking may be the same day or up to seven days either side.",
-        "pad_bottom": 26
+        "pad_bottom": 26,
+        "anchor_id": "ielts"
       }
     },
     {
@@ -241,7 +268,8 @@
           "Retakes: unlimited, and single-skill retakes are now available at many centres."
         ],
         "pad_top": 26,
-        "pad_bottom": 26
+        "pad_bottom": 26,
+        "head_mb": 26
       }
     },
     {
@@ -375,7 +403,8 @@
           }
         ],
         "pad_top": 26,
-        "pad_bottom": 30
+        "pad_bottom": 30,
+        "head_mb": 26
       }
     },
     {
@@ -423,195 +452,209 @@
             "Duolingo"
           ],
           "rows": [
-            [
-              {
-                "text": "8.5–9.0",
-                "mono": true,
-                "bold": true
-              },
-              {
-                "text": "C2",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "115–120",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "87–90",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "150–160",
-                "mono": true,
-                "bold": false
-              }
-            ],
-            [
-              {
-                "text": "8.0",
-                "mono": true,
-                "bold": true
-              },
-              {
-                "text": "C1",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "109–114",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "84–86",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "140–145",
-                "mono": true,
-                "bold": false
-              }
-            ],
-            [
-              {
-                "text": "7.5",
-                "mono": true,
-                "bold": true
-              },
-              {
-                "text": "C1",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "101–108",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "79–83",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "130–135",
-                "mono": true,
-                "bold": false
-              }
-            ],
-            [
-              {
-                "text": "7.0",
-                "mono": true,
-                "bold": true
-              },
-              {
-                "text": "C1",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "94–100",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "72–78",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "120–125",
-                "mono": true,
-                "bold": false
-              }
-            ],
-            [
-              {
-                "text": "6.5",
-                "mono": true,
-                "bold": true
-              },
-              {
-                "text": "B2",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "84–93",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "65–71",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "105–115",
-                "mono": true,
-                "bold": false
-              }
-            ],
-            [
-              {
-                "text": "6.0",
-                "mono": true,
-                "bold": true
-              },
-              {
-                "text": "B2",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "72–83",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "58–64",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "95–100",
-                "mono": true,
-                "bold": false
-              }
-            ],
-            [
-              {
-                "text": "5.5",
-                "mono": true,
-                "bold": true
-              },
-              {
-                "text": "B2",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "59–71",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "50–57",
-                "mono": true,
-                "bold": false
-              },
-              {
-                "text": "85–90",
-                "mono": true,
-                "bold": false
-              }
-            ]
+            {
+              "cells": [
+                {
+                  "text": "8.5–9.0",
+                  "mono": true,
+                  "bold": true
+                },
+                {
+                  "text": "C2",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "115–120",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "87–90",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "150–160",
+                  "mono": true,
+                  "bold": false
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "8.0",
+                  "mono": true,
+                  "bold": true
+                },
+                {
+                  "text": "C1",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "109–114",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "84–86",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "140–145",
+                  "mono": true,
+                  "bold": false
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "7.5",
+                  "mono": true,
+                  "bold": true
+                },
+                {
+                  "text": "C1",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "101–108",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "79–83",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "130–135",
+                  "mono": true,
+                  "bold": false
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "7.0",
+                  "mono": true,
+                  "bold": true
+                },
+                {
+                  "text": "C1",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "94–100",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "72–78",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "120–125",
+                  "mono": true,
+                  "bold": false
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "6.5",
+                  "mono": true,
+                  "bold": true
+                },
+                {
+                  "text": "B2",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "84–93",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "65–71",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "105–115",
+                  "mono": true,
+                  "bold": false
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "6.0",
+                  "mono": true,
+                  "bold": true
+                },
+                {
+                  "text": "B2",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "72–83",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "58–64",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "95–100",
+                  "mono": true,
+                  "bold": false
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "5.5",
+                  "mono": true,
+                  "bold": true
+                },
+                {
+                  "text": "B2",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "59–71",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "50–57",
+                  "mono": true,
+                  "bold": false
+                },
+                {
+                  "text": "85–90",
+                  "mono": true,
+                  "bold": false
+                }
+              ]
+            }
           ],
           "footnote": "Approximate concordance for planning. Always confirm the exact requirement with the institution — many set a minimum per skill as well as an overall."
         },
@@ -763,9 +806,9 @@
       "props": {
         "heading": "Find out what band you would get <em>today</em>.",
         "body": "Twenty-five minutes, six parts, and a real CEFR level at the end of it. Free, and yours whether you enrol or not.",
-        "phone": "+91 80 4718 2260",
+        "phone": "+91 240 471 8226",
         "email": "hello@bloomielts.com",
-        "address": "Prestige Tech Park, Marathahalli, Bengaluru 560103, India",
+        "address": "8th Floor, 7 Hills, Opposite High Court, Jalna Road, Sancheti Nagar, Town Center, Chhatrapati Sambhajinagar (Aurangabad), Maharashtra 431003, India",
         "map_url": "",
         "form_enabled": true,
         "primary_btn": {
@@ -776,7 +819,8 @@
         "secondary_btn": {
           "label": "Sign in to my account",
           "href": "/login"
-        }
+        },
+        "eyebrow": "Start here"
       }
     },
     {

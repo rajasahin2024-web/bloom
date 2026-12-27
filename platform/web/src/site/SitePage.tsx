@@ -114,14 +114,31 @@ export function SitePage({ slug: slugProp }: { slug?: string }) {
   }, [page]);
 
   // Deep links must scroll after async content renders — the target element
-  // does not exist at initial navigation time.
+  // does not exist at initial navigation time. Lazy sections and web fonts can
+  // still change the target's position after the first commit, so repeat the
+  // correction briefly while the page settles. Instant positioning avoids a
+  // smooth-scroll animation being cancelled by those asynchronous layout shifts.
   useEffect(() => {
     if (!page || !window.location.hash) return;
-    try {
-      document.querySelector(window.location.hash)?.scrollIntoView();
-    } catch {
-      /* malformed hash — ignore */
-    }
+    let cancelled = false;
+    const scrollToHash = () => {
+      if (cancelled) return;
+      try {
+        document
+          .querySelector(window.location.hash)
+          ?.scrollIntoView({ behavior: "instant", block: "start" });
+      } catch {
+        /* malformed hash — ignore */
+      }
+    };
+    scrollToHash();
+    const timers = [100, 300, 700, 1200].map((delay) =>
+      window.setTimeout(scrollToHash, delay),
+    );
+    return () => {
+      cancelled = true;
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
   }, [page]);
 
   // Admin affordances are intentionally loaded after first content paint and

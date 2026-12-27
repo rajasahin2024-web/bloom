@@ -345,6 +345,7 @@
 .site-root .btn-wa{background:#075E54;color:#fff;border-color:#075E54}
 .site-root .btn-wa:hover{background:#054d45;color:#fff}
 .site-root .btn-wa i{color:#25D366}
+.site-root .contact-meta-icon{margin-right:7px}
 .site-root .btn-wa-alt{background:var(--surface);color:#075E54;border-color:#25D366}
 .site-root .btn-wa-alt:hover{background:#eafaf0;color:#054d45;border-color:#128C7E}
 .site-root .btn-wa-alt i{color:#25D366}
@@ -367,7 +368,9 @@
   --wrap:1180px; --gut:26px;
 }
 .site-root *{box-sizing:border-box;margin:0;padding:0}
-.site-root{scroll-behavior:smooth;scroll-padding-top:var(--nav-h)}
+html:has(.site-root){scroll-behavior:smooth;scroll-padding-top:70px}
+@media(min-width:1440px){html:has(.site-root){scroll-padding-top:76px}}
+@media(min-width:1700px){html:has(.site-root){scroll-padding-top:82px}}
 .site-root{font-family:var(--sans);background:var(--surface);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.6;overflow-x:clip}
 .site-root a{color:var(--leaf-700);text-decoration:none}
 .site-root a:hover{color:var(--leaf-500)}

@@ -6,8 +6,9 @@ import path from "node:path";
 import type { ServerResponse } from "node:http";
 import type { Connect, Plugin, PreviewServer, ViteDevServer } from "vite";
 
+const reactOwnedPublicPages = new Set(["ielts"]);
+
 const publicClonePages = new Set([
-  "ielts",
   "platform",
   "courses",
   "packages",
@@ -37,9 +38,9 @@ function sendCloneHtml(res: ServerResponse, file: string, status = 200) {
   }
 }
 
-/* Serve the exact static prototype documents before the React SPA. The home
-   page is deliberately excluded: React owns it as the CMS-driven editable
-   page. Other public marketing pages remain full static documents so their
+/* Serve the exact static prototype documents before the React SPA. Home and
+   IELTS are deliberately excluded: React owns them as CMS-driven editable
+   pages. Other public marketing pages remain full static documents so their
    prototype CSS/JS cannot leak into admin. */
 function publicPrototypeClonePlugin(): Plugin {
   const handler: Connect.NextHandleFunction = (req, res, next) => {
@@ -71,6 +72,12 @@ function publicPrototypeClonePlugin(): Plugin {
     }
 
     const withoutSlash = pathname.replace(/^\//, "").replace(/\/$/, "");
+    if (withoutSlash === "ielts.html") {
+      res.statusCode = 308;
+      res.setHeader("Location", `/ielts${url.search}`);
+      res.end();
+      return;
+    }
     const pageName = withoutSlash.endsWith(".html")
       ? withoutSlash.slice(0, -".html".length)
       : withoutSlash;
@@ -93,7 +100,7 @@ function publicPrototypeClonePlugin(): Plugin {
       pathname.startsWith("/assets") ||
       pathname.startsWith("/site");
     const hasExtension = path.posix.basename(pathname).includes(".");
-    if (!hasExtension && !reserved && pathname !== "/") {
+    if (!hasExtension && !reserved && pathname !== "/" && !reactOwnedPublicPages.has(pageName)) {
       sendCloneHtml(res, "404.html", 404);
       return;
     }

@@ -823,6 +823,72 @@ def test_new_pages_seeded_idempotently(db_session: object) -> None:
 
 
 @requires_infra
+def test_ielts_partial_seed_row_backfills_missing_sections(db_session: object) -> None:
+    """A pre-launch partial IELTS row gains the missing prototype sections once,
+    while its existing admin-edited content remains authoritative."""
+    seed_path = Path(__file__).resolve().parents[1] / "seed" / "ielts_sections.json"
+    seed = json.loads(seed_path.read_text(encoding="utf-8"))
+    first = json.loads(json.dumps(seed["sections"][0]))
+    first["props"]["heading"] = "Admin edited IELTS hero"
+    row = CmsPage(
+        slug="ielts",
+        title=seed["title"],
+        status=CmsStatus.published,
+        published_at=datetime.now(UTC),
+        meta_description=seed["meta_description"],
+        sections=[first],
+    )
+    db_session.add(row)  # type: ignore[attr-defined]
+    db_session.commit()  # type: ignore[attr-defined]
+
+    _ensure_page(db_session, "ielts")  # type: ignore[arg-type]
+    db_session.refresh(row)  # type: ignore[attr-defined]
+    assert row.sections is not None
+
+    assert [section["id"] for section in row.sections] == [
+        section["id"] for section in seed["sections"]
+    ]
+    assert row.sections[0]["props"]["heading"] == "Admin edited IELTS hero"
+
+
+@requires_infra
+def test_ielts_legacy_contact_values_upgrade_without_overwriting_admin_edits(
+    db_session: object,
+) -> None:
+    """Rows seeded before the IELTS parity correction receive the prototype's
+    Chhatrapati Sambhajinagar contact details; custom admin values still win."""
+    seed_path = Path(__file__).resolve().parents[1] / "seed" / "ielts_sections.json"
+    seed = json.loads(seed_path.read_text(encoding="utf-8"))
+    sections = json.loads(json.dumps(seed["sections"]))
+    by_id = {section["id"]: section for section in sections}
+    by_id["sec_contact"]["props"]["phone"] = "+91 80 4718 2260"
+    by_id["sec_contact"]["props"]["address"] = (
+        "Prestige Tech Park, Marathahalli, Bengaluru 560103, India"
+    )
+    by_id["sec_exam_table"]["props"].pop("anchor_id", None)
+    row = CmsPage(
+        slug="ielts",
+        title=seed["title"],
+        status=CmsStatus.published,
+        published_at=datetime.now(UTC),
+        meta_description=seed["meta_description"],
+        sections=sections,
+    )
+    db_session.add(row)  # type: ignore[attr-defined]
+    db_session.commit()  # type: ignore[attr-defined]
+
+    _ensure_page(db_session, "ielts")  # type: ignore[arg-type]
+    db_session.refresh(row)  # type: ignore[attr-defined]
+    assert row.sections is not None
+
+    merged = {section["id"]: section for section in row.sections}
+    contact = merged["sec_contact"]["props"]
+    assert contact["phone"] == "+91 240 471 8226"
+    assert contact["address"].startswith("8th Floor, 7 Hills")
+    assert merged["sec_exam_table"]["props"]["anchor_id"] == "ielts"
+
+
+@requires_infra
 def test_unknown_slug_returns_404() -> None:
     resp = client.get("/api/content/pages/no-such-page")
     assert resp.status_code == 404

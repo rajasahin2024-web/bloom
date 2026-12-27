@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SECTION_META, SECTION_REGISTRY, SECTION_TYPES } from "./registry";
+import { AnimatedHeroSection } from "./AnimatedHeroSection";
 
 describe("SECTION_REGISTRY", () => {
   it("has a component for every declared section type", () => {
@@ -41,6 +42,10 @@ describe("SECTION_REGISTRY", () => {
       expect(SECTION_REGISTRY[t]).toBeDefined();
     }
     expect(SECTION_TYPES).toEqual(expect.arrayContaining(expected));
+  });
+
+  it("keeps the above-fold animated hero synchronous so reveals measure final layout", () => {
+    expect(SECTION_REGISTRY.animated_hero).toBe(AnimatedHeroSection);
   });
 
   it("every component is a renderable function", () => {

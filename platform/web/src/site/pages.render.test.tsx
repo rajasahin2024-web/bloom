@@ -51,6 +51,7 @@ describe("/ielts seed render", () => {
     expect(container.querySelectorAll("table.tbl tbody tr").length).toBeGreaterThanOrEqual(4);
     expect(text).toContain("Know the test before you sit it.");
     expect(text).toContain("Two conversations and two monologues");
+    expect(container.querySelector("section#ielts")).not.toBeNull();
   });
 
   it("nine-band scale table", () => {
@@ -87,11 +88,14 @@ describe("/ielts seed render", () => {
     expect(text).toContain("People are becoming increasingly dependent");
   });
 
-  it("CTA band with both buttons", () => {
-    const { container } = page(ieltsSeed);
+  it("CTA band with both buttons and prototype contact details", () => {
+    const { container, text } = page(ieltsSeed);
     expect(container.querySelector(".band a.btn-white")?.textContent).toContain(
       "Take the free placement test",
     );
+    expect(text).toContain("+91 240 471 8226");
+    expect(text).toContain("Chhatrapati Sambhajinagar");
+    expect(container.querySelectorAll(".contact-meta-icon")).toHaveLength(3);
     expect(container.querySelector(".band a.btn-line")?.textContent).toContain(
       "Sign in to my account",
     );

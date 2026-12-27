@@ -154,15 +154,20 @@ export function Head({
   heading,
   lead,
   mid = false,
+  marginBottom,
 }: {
   eyebrow?: string;
   heading?: string;
   lead?: string;
   mid?: boolean;
+  marginBottom?: number;
 }) {
   if (!heading && !eyebrow) return null;
   return (
-    <div className={`head rv${mid ? " mid" : ""}`}>
+    <div
+      className={`head rv${mid ? " mid" : ""}`}
+      style={marginBottom !== undefined ? { marginBottom } : undefined}
+    >
       {eyebrow && <div className="eb"><Inline text={eyebrow} /></div>}
       {heading && <h2 className="mg-words"><WordReveal text={heading} /></h2>}
       {lead && <p className="lead"><Inline text={lead} /></p>}

@@ -23,6 +23,7 @@ interface BandTableProps {
   rows?: BandRow[];
   /** Plain "Label: text" footnotes — array, or newline-separated string. */
   notes?: string | string[];
+  head_mb?: number;
   footnotes?: { label?: string; text?: string }[];
   pad_top?: number;
   pad_bottom?: number;
@@ -37,7 +38,7 @@ export function BandTableSection({ props }: { props: BandTableProps }) {
       : (footnotes ?? []).map((f) => `${f.label}: ${f.text}`);
   return (
     <Section padTop={pad_top} padBottom={pad_bottom}>
-      <Head eyebrow={eyebrow} heading={heading} lead={lead} />
+      <Head eyebrow={eyebrow} heading={heading} lead={lead} marginBottom={props.head_mb} />
       <div className="bandscale rv" style={{ marginBottom: notesList.length ? 22 : 0 }}>
         {(rows ?? []).map((r, i) => {
           const badge = r.band ?? r.score ?? "";

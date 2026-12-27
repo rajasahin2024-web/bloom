@@ -31,11 +31,12 @@ export function AppRouter() {
             imported: public visitors avoid both setup/branding calls and a
             lazy-chunk waterfall before the single content request can start. */}
         <Route path="/" element={<SitePage slug="home" />} />
+        <Route path="/ielts" element={<SitePage slug="ielts" />} />
         <Route element={<SetupGate />}>
           <Route path="/setup" element={<SetupPage />} />
           <Route path="/admin/*" element={<AdminPage />} />
-          {/* Every other marketing page remains an exact static prototype
-              document served by nginx/Vite middleware. SiteLayout remains only
+          {/* The remaining marketing pages are exact static prototype
+              documents served by nginx/Vite middleware. SiteLayout remains only
               for the admin-only post preview, which intentionally reuses the
               public article chrome. */}
           <Route element={<SiteLayout />}>

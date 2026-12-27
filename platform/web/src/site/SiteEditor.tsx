@@ -25,6 +25,43 @@ function clone<T>(v: T): T {
   return JSON.parse(JSON.stringify(v)) as T;
 }
 
+type JsonObject = Record<string, unknown>;
+
+function isObject(value: unknown): value is JsonObject {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function normalizeTableCell(cell: unknown): JsonObject {
+  return isObject(cell) ? { ...cell } : { text: cell == null ? "" : String(cell) };
+}
+
+function normalizeTableRows(rows: unknown): unknown {
+  if (!Array.isArray(rows)) return rows;
+  return rows.map((row) => {
+    const sourceCells = Array.isArray(row)
+      ? row
+      : isObject(row) && Array.isArray(row.cells)
+        ? row.cells
+        : [row];
+    return {
+      ...(isObject(row) ? row : {}),
+      cells: sourceCells.map(normalizeTableCell),
+    };
+  });
+}
+
+function normalizeSectionForEditor(section: SiteSection): SiteSection {
+  const next = clone(section);
+  const props = next.props as JsonObject;
+  if (next.type === "data_table") {
+    props.rows = normalizeTableRows(props.rows);
+  }
+  if (next.type === "rich_block" && isObject(props.side)) {
+    props.side = { ...props.side, rows: normalizeTableRows(props.side.rows) };
+  }
+  return next;
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function get(obj: any, key: string): any {
   return obj?.[key];
@@ -57,14 +94,14 @@ export function SiteEditor({
   token,
 }: SiteEditorProps) {
   const meta = SECTION_META[section.type];
-  const [draft, setDraft] = useState<SiteSection>(() => clone(section));
+  const [draft, setDraft] = useState<SiteSection>(() => normalizeSectionForEditor(section));
   const upload = useMediaUpload(token);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [uploadPath, setUploadPath] = useState<FieldPath | null>(null);
   const [uploadErr, setUploadErr] = useState<string | null>(null);
 
   useEffect(() => {
-    setDraft(clone(section));
+    setDraft(normalizeSectionForEditor(section));
   }, [section]);
 
   function updateProps(mut: (p: Record<string, unknown>) => void) {

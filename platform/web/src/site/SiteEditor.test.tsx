@@ -118,6 +118,39 @@ describe("SiteEditor", () => {
 
 
 
+  it("normalizes legacy positional table rows and edits nested cell text", async () => {
+    const onSave = vi.fn();
+    const tableSection: SiteSection = {
+      id: "tbl-legacy",
+      label: "Exam table",
+      type: "data_table",
+      enabled: true,
+      animation: null,
+      props: {
+        columns: ["Section", "Time"],
+        rows: [[{ text: "Listening", bold: true }, "30 min"]],
+      },
+    };
+    render(
+      <SiteEditor
+        section={tableSection}
+        token="tok"
+        onSave={onSave}
+        onClose={vi.fn()}
+      />,
+    );
+
+    const input = screen.getByDisplayValue("30 min");
+    fireEvent.change(input, { target: { value: "31 min" } });
+    fireEvent.click(screen.getAllByText("Save changes")[0]);
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    const saved = onSave.mock.calls[0][0] as SiteSection;
+    const rows = saved.props.rows as { cells: Record<string, unknown>[] }[];
+    expect(rows[0].cells[0]).toMatchObject({ text: "Listening", bold: true });
+    expect(rows[0].cells[1]).toMatchObject({ text: "31 min" });
+  });
+
   it("creates missing nested groups when an image upload completes", async () => {
     const onSave = vi.fn();
     const navSection: SiteSection = {

@@ -437,17 +437,17 @@ export function ContactSection({ props }: { props: ContactProps }) {
         <div style={{ display: "flex", gap: 26, justifyContent: "center", flexWrap: "wrap", marginTop: 30, fontSize: "12.5px", color: "rgba(255,255,255,.6)" }}>
           {email && (
             <span>
-              <Icon name="envelope" /> {email}
+              <Icon name="envelope" className="contact-meta-icon" /> {email}
             </span>
           )}
           {phone && (
             <span>
-              <Icon name="phone" /> {phone}
+              <Icon name="phone" className="contact-meta-icon" /> {phone}
             </span>
           )}
           {address && (
             <span>
-              <Icon name="location-dot" /> {address}
+              <Icon name="location-dot" className="contact-meta-icon" /> {address}
             </span>
           )}
         </div>

@@ -39,13 +39,16 @@ import { BlogGridSection } from "./BlogGridSection";
 import { BlogFilterSection } from "./BlogFilterSection";
 import { LegalPageSection, NotFoundSection, PackageHeroSection, PhotoBandSection, WhereNextSection } from "./UtilitySections";
 import { HomeHeroSection, JourneySection, TestimonialScrollSection, CourseRailSection } from "./HomeInteractiveSections";
+import { AnimatedHeroSection } from "./AnimatedHeroSection";
 import type { FieldSpec, SectionMeta } from "./types";
 
 
 // Non-homepage sections are code-split so first paint of the public home page
 // downloads only the sections it actually renders. A blank Suspense fallback is
-// intentional: these blocks appear below the shell/header and stream in without
-// shifting already-visible content.
+// intentional for below-fold blocks. The animated marketing hero is imported
+// eagerly because it is the first layout block: lazy-loading it compressed the
+// sections below into the initial viewport, causing their scroll reveals to fire
+// before the hero expanded them back down the page.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type RegistryComponentProps = { props: any; animation?: any };
 function lazyRegistryComponent(
@@ -63,9 +66,6 @@ const JobFormRegistrySection = lazyRegistryComponent(() =>
 );
 const AuthPageRegistrySection = lazyRegistryComponent(() =>
   import("./AuthPageSection").then((m) => ({ default: m.AuthPageSection })),
-);
-const AnimatedHeroRegistrySection = lazyRegistryComponent(() =>
-  import("./AnimatedHeroSection").then((m) => ({ default: m.AnimatedHeroSection })),
 );
 const CourseFinderRegistrySection = lazyRegistryComponent(() =>
   import("./InteractiveMarketingSections").then((m) => ({ default: m.CourseFinderSection })),
@@ -88,6 +88,33 @@ const PackageServicesRegistrySection = lazyRegistryComponent(() =>
 const ResultsExperienceRegistrySection = lazyRegistryComponent(() =>
   import("./InteractiveMarketingSections").then((m) => ({ default: m.ResultsExperienceSection })),
 );
+
+const tableCellEditorFields: FieldSpec[] = [
+  { kind: "text", key: "text", label: "Text" },
+  { kind: "text", key: "sub", label: "Sub-line" },
+  { kind: "toggle", key: "bold", label: "Bold" },
+  { kind: "toggle", key: "strong", label: "Strong accent" },
+  { kind: "toggle", key: "mono", label: "Monospace" },
+];
+
+const tableDataEditorFields: FieldSpec[] = [
+  { kind: "text", key: "columns", label: "Columns", list: true },
+  {
+    kind: "text",
+    key: "rows",
+    label: "Rows",
+    list: true,
+    itemFields: [
+      {
+        kind: "text",
+        key: "cells",
+        label: "Cells",
+        list: true,
+        itemFields: tableCellEditorFields,
+      },
+    ],
+  },
+];
 
 // The homepage interaction components expose direct React props rather than
 // the CMS `{props}` wrapper used by SECTION_REGISTRY; these adapters keep
@@ -143,7 +170,7 @@ export const SECTION_REGISTRY: Record<string, ComponentType<{ props: any; animat
   blog_grid: BlogGridSection,
   blog_filter: BlogFilterSection,
   auth_page: AuthPageRegistrySection,
-  animated_hero: AnimatedHeroRegistrySection,
+  animated_hero: AnimatedHeroSection,
   where_next: WhereNextSection,
   legal_page: LegalPageSection,
   not_found: NotFoundSection,
@@ -386,6 +413,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
           { kind: "text", key: "heading", label: "Heading" },
           { kind: "text", key: "title", label: "Title" },
           { kind: "textarea", key: "intro", label: "Intro" },
+          ...tableDataEditorFields,
           {
             kind: "text",
             key: "tags",
@@ -447,6 +475,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
         options: ["paper", "dark", "tight"],
       },
       { kind: "toggle", key: "mid", label: "Centred heading" },
+      { kind: "text", key: "anchor_id", label: "Anchor id" },
       {
         kind: "text",
         key: "steps",
@@ -477,6 +506,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
       },
       { kind: "toggle", key: "mid", label: "Centred heading" },
       { kind: "text", key: "columns", label: "Columns (2 or 3)" },
+      { kind: "number", key: "head_mb", label: "Heading bottom spacing (px)" },
       {
         kind: "group",
         key: "cta",
@@ -1087,6 +1117,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
       { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
       { kind: "textarea", key: "lead", label: "Lead" },
+      { kind: "number", key: "head_mb", label: "Heading bottom spacing (px)" },
       {
         kind: "text",
         key: "rows",
@@ -1101,7 +1132,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
           { kind: "textarea", key: "used_for", label: "Where it is required" },
         ],
       },
-      { kind: "textarea", key: "notes", label: "Footnotes (one per line)" },
+      { kind: "text", key: "notes", label: "Footnotes", list: true },
       { kind: "text", key: "pad_top", label: "Padding top (px)" },
       { kind: "text", key: "pad_bottom", label: "Padding bottom (px)" },
     ],
@@ -1202,7 +1233,9 @@ export const SECTION_META: Record<string, SectionMeta> = {
       { kind: "text", key: "heading", label: "Heading" },
       { kind: "textarea", key: "intro", label: "Lead" },
       { kind: "text", key: "table_label", label: "Table label" },
+      ...tableDataEditorFields,
       { kind: "textarea", key: "footnote", label: "Footnote" },
+      { kind: "text", key: "anchor_id", label: "Anchor id" },
       { kind: "text", key: "pad_top", label: "Padding top (px)" },
       { kind: "text", key: "pad_bottom", label: "Padding bottom (px)" },
     ],
@@ -1447,11 +1480,13 @@ export const SECTION_META: Record<string, SectionMeta> = {
         { kind: "text", key: "label", label: "Label" },
         { kind: "url", key: "href", label: "Link" },
         { kind: "text", key: "icon", label: "Icon" },
+        { kind: "select", key: "style", label: "Style", options: ["white", "line"] },
       ] },
       { kind: "group", key: "secondary_btn", label: "Secondary button", fields: [
         { kind: "text", key: "label", label: "Label" },
         { kind: "url", key: "href", label: "Link" },
         { kind: "text", key: "icon", label: "Icon" },
+        { kind: "select", key: "style", label: "Style", options: ["white", "line"] },
       ] },
       { kind: "select", key: "fx", label: "Visual", options: ["exams", "courses", "abroad", "medical", "blog", "about", "careers"] },
       { kind: "text", key: "stats", label: "Stats", list: true, itemFields: [
@@ -1460,6 +1495,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
         { kind: "text", key: "prefix", label: "Prefix" },
         { kind: "text", key: "suffix", label: "Suffix" },
       ] },
+      { kind: "text", key: "marquee", label: "Ticker phrases", list: true },
     ],
   },
   where_next: {

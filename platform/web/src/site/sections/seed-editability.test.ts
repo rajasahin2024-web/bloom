@@ -5,7 +5,7 @@ import { SECTION_META } from "./registry";
 import type { FieldSpec } from "./types";
 
 type SeedFile = { sections: { id: string; type: string; props: Record<string, unknown> }[] };
-const seeds = ["home_sections.json", "site_chrome_sections.json"].map(
+const seeds = ["home_sections.json", "ielts_sections.json", "site_chrome_sections.json"].map(
   (file) =>
     JSON.parse(
       readFileSync(resolve(__dirname, `../../../../api/app/seed/${file}`), "utf-8"),
@@ -17,7 +17,7 @@ function specMap(fields: FieldSpec[] | undefined): Map<string, FieldSpec> {
   return new Map((fields ?? []).map((field) => [field.key, field]));
 }
 
-describe("home and shared-chrome seed editability", () => {
+describe("home, ielts and shared-chrome seed editability", () => {
   it("exposes every seeded top-level prop in the generated editor", () => {
     const missing: string[] = [];
     for (const section of seed.sections) {

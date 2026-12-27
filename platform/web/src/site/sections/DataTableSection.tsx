@@ -23,6 +23,7 @@ interface DataTableProps {
   footnote?: string;
   /** /medical — second .g2 card beside the table (kind "subtests"). */
   side?: SideSpec;
+  anchor_id?: string;
   /** Continuation block inside the previous section. */
   pad_top?: number;
   pad_bottom?: number;
@@ -121,11 +122,11 @@ function SubtestsCard({ side }: { side: SideSpec }) {
 }
 
 export function DataTableSection({ props }: { props: DataTableProps }) {
-  const { eyebrow, heading, table_label, columns, rows, footnote, side, pad_top, pad_bottom } =
+  const { eyebrow, heading, table_label, columns, rows, footnote, side, anchor_id, pad_top, pad_bottom } =
     props;
   const lead = props.lead ?? props.intro;
   return (
-    <Section padTop={pad_top} padBottom={pad_bottom}>
+    <Section id={anchor_id} padTop={pad_top} padBottom={pad_bottom}>
       <Head eyebrow={eyebrow} heading={heading} lead={lead} />
       {side ? (
         <div className="grid g2 rv" style={{ marginBottom: 44 }}>

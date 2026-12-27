@@ -180,6 +180,8 @@ describe("SitePage section recovery and edit safety", () => {
   it("uses clip rather than a scroll-container overflow on the site root", () => {
     const css = readFileSync(resolve(process.cwd(), "src/styles/site.css"), "utf8");
     expect(css).toContain("overflow-x:clip");
+    expect(css).toContain("html:has(.site-root){scroll-behavior:smooth;scroll-padding-top:70px}");
+    expect(css).toContain("@media(min-width:1440px){html:has(.site-root){scroll-padding-top:76px}}");
     expect(css).not.toContain("font-size:15px;line-height:1.6;overflow-x:hidden");
   });
 

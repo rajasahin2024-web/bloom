@@ -453,7 +453,12 @@ def _ensure_page(db: Session, slug: str) -> CmsPage | None:
             else:
                 updated = dict(existing)
             merged_sections.append(updated)
-        if slug == "home" and _insert_missing_seed_sections(merged_sections, seed_sections):
+        seed_ids = {item.get("id") for item in seed_sections}
+        has_seed_sections = any(
+            isinstance(item, dict) and item.get("id") in seed_ids for item in merged_sections
+        )
+        should_insert_missing = slug == "home" or (slug == "ielts" and has_seed_sections)
+        if should_insert_missing and _insert_missing_seed_sections(merged_sections, seed_sections):
             changed = True
         retired_ids = _RETIRED_SEED_SECTIONS.get(slug, set())
         if retired_ids:

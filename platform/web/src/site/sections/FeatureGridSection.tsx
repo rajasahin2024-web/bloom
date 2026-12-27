@@ -31,6 +31,7 @@ interface FeatureGridProps {
   cta?: { label: string; href: string; icon?: string };
   pad_top?: number;
   pad_bottom?: number;
+  head_mb?: number;
   features: FeatureItem[];
 }
 
@@ -131,7 +132,7 @@ export function FeatureGridSection({ props }: { props: FeatureGridProps }) {
   if (skills) {
     return (
       <Section variant={props.variant} padTop={props.pad_top} padBottom={props.pad_bottom}>
-        <Head eyebrow={eyebrow} heading={heading} lead={lead} mid={mid} />
+        <Head eyebrow={eyebrow} heading={heading} lead={lead} mid={mid} marginBottom={props.head_mb} />
         <div className={`grid g${columns || 4}`}>
           {(features ?? []).map((f, i) => (
             <div key={i} className="skillcard rv">
