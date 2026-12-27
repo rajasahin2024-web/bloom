@@ -29,7 +29,10 @@ function setupScrollReveal(): void {
   if (!roots.length) return;
   const items = Array.from(document.querySelectorAll<HTMLElement>(".rv:not(.in)"));
   if (!("IntersectionObserver" in window)) {
-    items.forEach((el) => el.classList.add("in"));
+    items.forEach((el) => {
+      el.setAttribute("data-rv-in", "true");
+      el.classList.add("in");
+    });
     return;
   }
   roots.forEach((root) => root.classList.add("js-reveal"));
@@ -38,6 +41,7 @@ function setupScrollReveal(): void {
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
+          entry.target.setAttribute("data-rv-in", "true");
           entry.target.classList.add("in");
           revealIO?.unobserve(entry.target);
         });
