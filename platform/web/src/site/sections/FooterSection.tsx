@@ -7,10 +7,11 @@ interface FooterProps {
   copyright: string;
   legal?: string;
   legal_links?: { label: string; href: string }[];
+  utility_links?: { label: string; href: string }[];
 }
 
 export function FooterSection({ props }: { props: FooterProps }) {
-  const { brand, columns, social, copyright, legal, legal_links } = props;
+  const { brand, columns, social, copyright, legal, legal_links, utility_links } = props;
   return (
     <footer className="foot">
       <div className="wrap">
@@ -87,6 +88,23 @@ export function FooterSection({ props }: { props: FooterProps }) {
             }}
           >
             {legal}
+            {utility_links && utility_links.length > 0 && (
+              <div
+                style={{
+                  display: "flex",
+                  gap: 18,
+                  flexWrap: "wrap",
+                  marginTop: 14,
+                  fontSize: 12,
+                }}
+              >
+                {utility_links.map((link, index) => (
+                  <a key={index} href={link.href} style={{ color: "var(--ink-4)" }}>
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>

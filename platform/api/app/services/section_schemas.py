@@ -99,6 +99,8 @@ SECTION_TYPES: dict[str, dict[str, Any]] = {
     },
     "stats_strip": {
         "items": [{"label": _ANY, "value": _ANY, "prefix": _ANY, "suffix": _ANY}],
+        "destinations_title": _ANY,
+        "destinations": [{"name": _ANY}],
     },
     "destinations": {
         "heading": _ANY,
@@ -220,6 +222,7 @@ SECTION_TYPES: dict[str, dict[str, Any]] = {
         "copyright": _ANY,
         "legal": _ANY,
         "legal_links": [{"label": _ANY, "href": _ANY}],
+        "utility_links": [{"label": _ANY, "href": _ANY}],
     },
     # ── TEC-134: section types for the 11 remaining prototype pages ──
     # The nine-band scale on /ielts. Each row is a coloured band chip with

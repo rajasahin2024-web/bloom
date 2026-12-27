@@ -819,6 +819,15 @@ describe("ShowcaseSection (tour tabs)", () => {
     expect(container.querySelector(".url")?.textContent).toBe("bloomielts.com/portal/study-plan");
     expect(container.textContent).toContain("Demo account");
   });
+
+  it("prepares canonical tabs for the generated prototype portal scenes instead of empty image placeholders", () => {
+    const { container } = render(<ShowcaseSection props={{ heading: "Portal", tabs: [] }} />);
+    expect(container.querySelector("#tourSlot-dash")).toBeTruthy();
+    expect(container.querySelector("#tourSlot-dash")?.textContent ?? "").toBe("");
+    expect(document.querySelector("script[data-bloom-platform-runtime]")?.getAttribute("src")).toBe(
+      "/bloom-platform.js",
+    );
+  });
 });
 
 describe("ContactSection (CTA band)", () => {

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { apiFetch } from "@/lib/api";
-import { Inline, Section } from "./shared";
+import { Inline, Section, WordReveal } from "./shared";
 import { Icon } from "./Icon";
 
 interface ContactField {
@@ -123,7 +123,7 @@ function ContactPage({ props }: { props: ContactProps }) {
       <div className="wrap">
         <div className="head rv">
           {eyebrow && <div className="eb"><Inline text={eyebrow} /></div>}
-          <h2><Inline text={heading} /></h2>
+          <h2 className="mg-words"><WordReveal text={heading} /></h2>
           {body && <p className="lead">{body}</p>}
         </div>
         <div className="split" style={{ alignItems: "start" }}>
@@ -406,7 +406,7 @@ export function ContactSection({ props }: { props: ContactProps }) {
         <div className="eb" style={{ justifyContent: "center", color: "var(--leaf-300)" }}>
           {props.eyebrow ?? "Start here"}
         </div>
-        <h2 style={{ maxWidth: 640, margin: "0 auto" }}><Inline text={heading} /></h2>
+        <h2 className="mg-words" style={{ maxWidth: 640, margin: "0 auto" }}><WordReveal text={heading} /></h2>
         {body && (
           <p className="lead" style={{ margin: "18px auto 0", color: "rgba(255,255,255,.76)" }}>
             {body}

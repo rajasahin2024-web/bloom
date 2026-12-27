@@ -1,4 +1,4 @@
-import { createElement, Fragment, type ReactNode } from "react";
+import { cloneElement, createElement, Fragment, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { Icon } from "./Icon";
 
 /**
@@ -94,6 +94,60 @@ export function Inline({
   return <>{renderInline(text) ?? fallback ?? null}</>;
 }
 
+/**
+ * Prototype `bloom-magic.js` word-by-word heading reveal, implemented in
+ * React rather than by mutating DOM text nodes after commit. Keeping the
+ * spans inside React preserves the exact public animation while leaving CMS
+ * editing updates safe. The whitespace and punctuation grouping intentionally
+ * mirrors the prototype's split on `/(\s+)/`.
+ */
+function wrapWordReveal(node: ReactNode, state: { word: number; key: number }): ReactNode {
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node)
+      .split(/(\s+)/)
+      .map((part) => {
+        if (!part) return null;
+        if (/^\s+$/.test(part)) return part;
+        const wordIndex = state.word++;
+        return (
+          <span
+            key={`mgw-${state.key++}`}
+            className="mg-w"
+            style={{ "--i": wordIndex } as CSSProperties}
+          >
+            {part}
+          </span>
+        );
+      });
+  }
+  if (Array.isArray(node)) {
+    return node.map((child) => wrapWordReveal(child, state));
+  }
+  if (isValidElement(node)) {
+    if (node.type === "br") return node;
+    const children = (node.props as { children?: ReactNode }).children;
+    return cloneElement(
+      node as ReactElement<{ children?: ReactNode }>,
+      undefined,
+      wrapWordReveal(children, state),
+    );
+  }
+  return node;
+}
+
+/** Inline seed markup plus the prototype's `.mg-w` word-reveal spans. */
+export function WordReveal({
+  text,
+  fallback,
+}: {
+  text: string | null | undefined;
+  fallback?: ReactNode;
+}) {
+  const content = renderInline(text) ?? fallback ?? null;
+  const state = { word: 0, key: 0 };
+  return <>{wrapWordReveal(content, state)}</>;
+}
+
 /** Section heading block — eyebrow + h2 + lead, matching `.head`/`.head.mid`. */
 export function Head({
   eyebrow,
@@ -110,7 +164,7 @@ export function Head({
   return (
     <div className={`head rv${mid ? " mid" : ""}`}>
       {eyebrow && <div className="eb"><Inline text={eyebrow} /></div>}
-      {heading && <h2><Inline text={heading} /></h2>}
+      {heading && <h2 className="mg-words"><WordReveal text={heading} /></h2>}
       {lead && <p className="lead"><Inline text={lead} /></p>}
     </div>
   );

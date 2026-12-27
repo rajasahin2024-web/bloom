@@ -87,4 +87,23 @@ describe("Head", () => {
     expect(em).not.toBeNull();
     expect(em!.textContent).toBe("deeper");
   });
+
+  it("wraps heading words in the prototype reveal spans without changing copy", () => {
+    const { container } = render(
+      <Head eyebrow="Courses" heading="Three ways in <em>full platform</em>." />,
+    );
+    const h2 = container.querySelector("h2")!;
+    expect(h2.className).toBe("mg-words");
+    expect(h2.textContent).toBe("Three ways in full platform.");
+    expect([...h2.querySelectorAll(".mg-w")].map((el) => el.textContent)).toEqual([
+      "Three",
+      "ways",
+      "in",
+      "full",
+      "platform",
+      ".",
+    ]);
+    expect(h2.querySelector("em .mg-w")?.textContent).toBe("full");
+    expect((h2.querySelector(".mg-w") as HTMLElement).style.getPropertyValue("--i")).toBe("0");
+  });
 });

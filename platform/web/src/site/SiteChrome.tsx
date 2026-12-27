@@ -31,6 +31,7 @@ export interface FooterChrome {
   copyright: string;
   legal?: string;
   legal_links?: { label: string; href: string }[];
+  utility_links?: { label: string; href: string }[];
 }
 
 export interface SiteChromeData {

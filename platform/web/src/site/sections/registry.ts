@@ -170,6 +170,7 @@ const linkFields: FieldSpec[] = [
 const ctaFields: FieldSpec[] = [
   { kind: "text", key: "label", label: "Label" },
   { kind: "url", key: "href", label: "Link" },
+  { kind: "text", key: "icon", label: "Icon" },
 ];
 
 export const SECTION_META: Record<string, SectionMeta> = {
@@ -265,12 +266,31 @@ export const SECTION_META: Record<string, SectionMeta> = {
           { kind: "text", key: "suffix", label: "Suffix" },
         ],
       },
+      { kind: "text", key: "destinations_title", label: "Destinations eyebrow" },
+      {
+        kind: "text",
+        key: "destinations",
+        label: "Destinations",
+        list: true,
+        itemFields: [{ kind: "text", key: "name", label: "Name" }],
+      },
     ],
   },
   destinations: {
     label: "Destinations",
     fields: [
       { kind: "text", key: "heading", label: "Heading" },
+      { kind: "textarea", key: "lead", label: "Lead" },
+      {
+        kind: "text",
+        key: "stats",
+        label: "Stats",
+        list: true,
+        itemFields: [
+          { kind: "text", key: "value", label: "Value" },
+          { kind: "text", key: "label", label: "Label" },
+        ],
+      },
       {
         kind: "text",
         key: "items",
@@ -291,11 +311,12 @@ export const SECTION_META: Record<string, SectionMeta> = {
         kind: "select",
         key: "layout",
         label: "Layout",
-        options: ["cards", "hero"],
+        options: ["cards", "hero", "founded"],
       },
       { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
       { kind: "textarea", key: "body", label: "Body" },
+      { kind: "textarea", key: "body_secondary", label: "Secondary body" },
       {
         kind: "select",
         key: "variant",
@@ -351,6 +372,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
           { kind: "text", key: "icon", label: "Icon name" },
           { kind: "text", key: "title", label: "Title" },
           { kind: "textarea", key: "body", label: "Body" },
+          { kind: "text", key: "bullets", label: "Bullet points", list: true },
           { kind: "url", key: "href", label: "Link" },
         ],
       },
@@ -513,6 +535,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
           { kind: "textarea", key: "body", label: "Body" },
           { kind: "text", key: "url", label: "Browser chrome URL" },
           { kind: "image", key: "image_url", label: "Screenshot" },
+          { kind: "text", key: "shot_label", label: "Screenshot placeholder label" },
         ],
       },
       { kind: "textarea", key: "note", label: "Info note" },
@@ -537,6 +560,17 @@ export const SECTION_META: Record<string, SectionMeta> = {
       { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
       { kind: "text", key: "overall_label", label: "Overall score label" },
+      { kind: "textarea", key: "lead", label: "Lead" },
+      {
+        kind: "text",
+        key: "stats",
+        label: "Stats",
+        list: true,
+        itemFields: [
+          { kind: "text", key: "value", label: "Value" },
+          { kind: "text", key: "label", label: "Label" },
+        ],
+      },
       {
         kind: "text",
         key: "items",
@@ -568,6 +602,9 @@ export const SECTION_META: Record<string, SectionMeta> = {
     fields: [
       { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
+      { kind: "textarea", key: "lead", label: "Lead" },
+      { kind: "number", key: "limit", label: "Cards shown" },
+      { kind: "group", key: "cta", label: "Call to action", fields: ctaFields },
       {
         kind: "text",
         key: "staff",
@@ -578,6 +615,12 @@ export const SECTION_META: Record<string, SectionMeta> = {
           { kind: "text", key: "role", label: "Role" },
           { kind: "image", key: "photo_url", label: "Photo" },
           { kind: "textarea", key: "bio", label: "Bio" },
+          { kind: "text", key: "from", label: "Location" },
+          { kind: "text", key: "spec", label: "Specialism" },
+          { kind: "text", key: "langs", label: "Languages" },
+          { kind: "text", key: "years", label: "Years of experience" },
+          { kind: "toggle", key: "lead", label: "Lead teacher card" },
+          { kind: "text", key: "slot", label: "Image slot key" },
         ],
       },
     ],
@@ -587,6 +630,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
     fields: [
       { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
+      { kind: "textarea", key: "lead", label: "Lead" },
       {
         kind: "text",
         key: "students",
@@ -599,6 +643,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
           { kind: "text", key: "after_band", label: "After band" },
           { kind: "textarea", key: "quote", label: "Quote" },
           { kind: "text", key: "course", label: "Course" },
+          { kind: "text", key: "from", label: "From" },
         ],
       },
     ],
@@ -717,6 +762,9 @@ export const SECTION_META: Record<string, SectionMeta> = {
     fields: [
       { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
+      { kind: "textarea", key: "lead", label: "Lead" },
+      { kind: "number", key: "limit", label: "Cards shown" },
+      { kind: "group", key: "cta", label: "Call to action", fields: ctaFields },
       {
         kind: "text",
         key: "universities",
@@ -724,8 +772,20 @@ export const SECTION_META: Record<string, SectionMeta> = {
         list: true,
         itemFields: [
           { kind: "text", key: "name", label: "Name" },
-          { kind: "image", key: "logo_url", label: "Logo" },
+          { kind: "image", key: "logo_url", label: "Campus photo" },
           { kind: "url", key: "href", label: "Link" },
+          { kind: "text", key: "country", label: "Country" },
+          { kind: "text", key: "flag", label: "Flag" },
+          { kind: "text", key: "city", label: "City" },
+          { kind: "number", key: "rank", label: "QS rank" },
+          { kind: "text", key: "tuition", label: "Tuition" },
+          { kind: "text", key: "intake", label: "Intake" },
+          { kind: "text", key: "course", label: "Course" },
+          { kind: "text", key: "ielts", label: "IELTS requirement" },
+          { kind: "text", key: "perSkill", label: "Per-skill requirement" },
+          { kind: "text", key: "toefl", label: "TOEFL requirement" },
+          { kind: "toggle", key: "featured", label: "Featured on homepage" },
+          { kind: "text", key: "photo_slot", label: "Image slot key" },
         ],
       },
     ],
@@ -733,9 +793,12 @@ export const SECTION_META: Record<string, SectionMeta> = {
   cta_strip: {
     label: "CTA strip",
     fields: [
+      { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
       { kind: "textarea", key: "body", label: "Body" },
       { kind: "group", key: "cta", label: "Call to action", fields: ctaFields },
+      { kind: "group", key: "secondary_cta", label: "Secondary call to action", fields: ctaFields },
+      { kind: "text", key: "flags", label: "Country flag badges", list: true },
     ],
   },
   pricing_tiers: {
@@ -743,6 +806,8 @@ export const SECTION_META: Record<string, SectionMeta> = {
     fields: [
       { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
+      { kind: "textarea", key: "lead", label: "Lead" },
+      { kind: "textarea", key: "note", label: "Footnote" },
       {
         kind: "text",
         key: "tiers",
@@ -752,6 +817,14 @@ export const SECTION_META: Record<string, SectionMeta> = {
           { kind: "text", key: "name", label: "Name" },
           { kind: "text", key: "price", label: "Price" },
           { kind: "text", key: "period", label: "Period" },
+          { kind: "textarea", key: "description", label: "Description" },
+          { kind: "text", key: "icon", label: "Icon" },
+          {
+            kind: "select",
+            key: "tone",
+            label: "Tone",
+            options: ["sky", "leaf", "amber"],
+          },
           { kind: "text", key: "features", label: "Features", list: true },
           { kind: "text", key: "cta_label", label: "CTA label" },
           { kind: "url", key: "cta_href", label: "CTA link" },
@@ -766,6 +839,17 @@ export const SECTION_META: Record<string, SectionMeta> = {
     fields: [
       { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
+      { kind: "textarea", key: "lead", label: "Lead" },
+      {
+        kind: "text",
+        key: "stats",
+        label: "Stats",
+        list: true,
+        itemFields: [
+          { kind: "text", key: "value", label: "Value" },
+          { kind: "text", key: "label", label: "Label" },
+        ],
+      },
       {
         kind: "text",
         key: "items",
@@ -775,6 +859,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
           { kind: "text", key: "label", label: "Label" },
           { kind: "text", key: "value", label: "Value" },
           { kind: "number", key: "pct", label: "Bar percent" },
+          { kind: "text", key: "flag", label: "Flag" },
         ],
       },
     ],
@@ -784,6 +869,8 @@ export const SECTION_META: Record<string, SectionMeta> = {
     fields: [
       { kind: "text", key: "eyebrow", label: "Eyebrow" },
       { kind: "text", key: "heading", label: "Heading" },
+      { kind: "textarea", key: "lead", label: "Lead" },
+      { kind: "group", key: "cta", label: "Call to action", fields: ctaFields },
       {
         kind: "text",
         key: "gallery",
@@ -792,6 +879,7 @@ export const SECTION_META: Record<string, SectionMeta> = {
         itemFields: [
           { kind: "image", key: "media_url", label: "Photo" },
           { kind: "text", key: "caption", label: "Caption" },
+          { kind: "text", key: "slot", label: "Image slot key" },
         ],
       },
     ],
@@ -803,6 +891,24 @@ export const SECTION_META: Record<string, SectionMeta> = {
       { kind: "text", key: "heading", label: "Heading" },
       { kind: "textarea", key: "body", label: "Body" },
       { kind: "group", key: "cta", label: "Call to action", fields: ctaFields },
+      {
+        kind: "text",
+        key: "links",
+        label: "Explore links",
+        list: true,
+        itemFields: [
+          { kind: "text", key: "icon", label: "Icon" },
+          {
+            kind: "select",
+            key: "tone",
+            label: "Tone",
+            options: ["leaf", "sky", "amb", "cor", "vio"],
+          },
+          { kind: "text", key: "title", label: "Title" },
+          { kind: "textarea", key: "body", label: "Body" },
+          { kind: "url", key: "href", label: "Link" },
+        ],
+      },
     ],
   },
   contact: {
@@ -963,6 +1069,13 @@ export const SECTION_META: Record<string, SectionMeta> = {
         kind: "text",
         key: "legal_links",
         label: "Legal links",
+        list: true,
+        itemFields: linkFields,
+      },
+      {
+        kind: "text",
+        key: "utility_links",
+        label: "Utility links",
         list: true,
         itemFields: linkFields,
       },

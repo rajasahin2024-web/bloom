@@ -29,7 +29,8 @@ interface RichBlockProps {
   eyebrow: string;
   heading: string;
   body: string;
-  cards: { icon: string; title: string; body: string; href: string }[];
+  body_secondary?: string;
+  cards: { icon: string; title: string; body: string; href: string; bullets?: string[] }[];
   // layout: "hero" — the careers page header (prototype/careers.html):
   // light .hero block with eyebrow/h1/lead, CTA pair, stat line and a
   // 2-column .pband photo grid on the right.
@@ -353,6 +354,49 @@ function BeliefsSplit({ props }: { props: RichBlockProps }) {
   );
 }
 
+function FoundedLayout({ props }: { props: RichBlockProps }) {
+  const { eyebrow, heading, body, body_secondary, cards, primary_btn, secondary_btn, stats } = props;
+  return (
+    <Section variant="paper">
+      <div className="split" style={{ alignItems: "center" }}>
+        <div className="rv">
+          {eyebrow && <div className="eb"><Inline text={eyebrow} /></div>}
+          <h2><Inline text={heading} /></h2>
+          {body && <p className="lead"><Inline text={body} /></p>}
+          {body_secondary && <p style={{ fontSize: 15, color: "var(--ink-3)", lineHeight: 1.8, marginTop: 16 }}><Inline text={body_secondary} /></p>}
+          {(primary_btn || secondary_btn) && (
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 24 }}>
+              {primary_btn && <a className="btn btn-p" href={primary_btn.href}>{primary_btn.icon && <Icon name={primary_btn.icon} />} {primary_btn.label}</a>}
+              {secondary_btn && <a className="btn btn-ghost" href={secondary_btn.href}>{secondary_btn.label}</a>}
+            </div>
+          )}
+        </div>
+        <div className="rv">
+          <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            {(cards ?? []).map((card, i) => (
+              <div key={i} className="card" style={{ padding: "19px 20px" }}>
+                <div style={{ fontSize: 27, lineHeight: 1, marginBottom: 12 }}>{card.icon}</div>
+                <b style={{ fontFamily: "var(--display)", fontSize: "15.5px", fontWeight: 700, display: "block", letterSpacing: "-.2px" }}>{card.title}</b>
+                <span style={{ fontSize: 12, color: "var(--ink-4)", lineHeight: 1.5, display: "block", marginTop: 5 }}>{card.body}</span>
+              </div>
+            ))}
+          </div>
+          {(stats ?? []).length > 0 && (
+            <div className="card" style={{ padding: "17px 20px", marginTop: 12, display: "flex", gap: 22, flexWrap: "wrap" }}>
+              {(stats ?? []).map((stat, i) => (
+                <div key={i}>
+                  <div style={{ fontFamily: "var(--display)", fontSize: 22, fontWeight: 800, color: "var(--leaf-700)", lineHeight: 1 }}>{stat.value}</div>
+                  <div style={{ fontSize: 10, letterSpacing: "1.4px", textTransform: "uppercase", color: "var(--ink-4)", fontWeight: 800, marginTop: 4 }}>{stat.label}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </Section>
+  );
+}
+
 function HeroLayout({ props }: { props: RichBlockProps }) {
   const { eyebrow, heading, body, primary_btn, secondary_btn, stats, photos } = props;
   return (
@@ -448,6 +492,7 @@ function HeroLayout({ props }: { props: RichBlockProps }) {
 
 export function RichBlockSection({ props }: { props: RichBlockProps }) {
   if (props.layout === "hero") return <HeroLayout props={props} />;
+  if (props.layout === "founded") return <FoundedLayout props={props} />;
   if (props.side?.kind === "beliefs") return <BeliefsSplit props={props} />;
   const { eyebrow, heading, body, cards, side, ctas, pad_top, pad_bottom } = props;
   const tones = ["leaf", "sky", "amb", "cor", "vio", "cor", "leaf"];
@@ -517,6 +562,13 @@ export function RichBlockSection({ props }: { props: RichBlockProps }) {
               <IconSlot icon={c.icon} tone={tone} />
               <h3><Inline text={c.title} /></h3>
               <p>{c.body}</p>
+              {(c.bullets ?? []).length > 0 && (
+                <ul>
+                  {(c.bullets ?? []).map((bullet, j) => (
+                    <li key={j}><Icon name="check" size={11} /> {bullet}</li>
+                  ))}
+                </ul>
+              )}
             </>
           );
           return c.href ? (

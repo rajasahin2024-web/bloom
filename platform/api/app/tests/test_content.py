@@ -276,6 +276,101 @@ def test_site_chrome_migration_restores_static_nav_parity_without_reordering(
 
 
 @requires_infra
+def test_site_chrome_migration_restores_footer_parity_only_for_untouched_seed_columns(
+    db_session: object,
+) -> None:
+    legacy_columns = [
+        {
+            "heading": "Courses",
+            "links": [
+                {"label": "IELTS Academic", "href": "/courses"},
+                {"label": "IELTS General Training", "href": "/courses"},
+                {"label": "TOEFL iBT", "href": "/courses"},
+                {"label": "PTE Academic", "href": "/courses"},
+                {"label": "OET · Medical English", "href": "/medical"},
+                {"label": "General English", "href": "/courses"},
+            ],
+        },
+        {
+            "heading": "Academy",
+            "links": [
+                {"label": "About Bloom", "href": "/custom-about"},
+                {"label": "How we teach", "href": "/ielts#how"},
+                {"label": "Academic staff", "href": "/about#staff"},
+                {"label": "Results", "href": "/results"},
+                {"label": "Our reach", "href": "/about#reach"},
+                {"label": "Blog", "href": "/blog"},
+            ],
+        },
+        {
+            "heading": "Platform",
+            "links": [
+                {"label": "Free placement test", "href": "/login?mode=signup"},
+                {"label": "The School", "href": "/platform"},
+                {"label": "Writing Lab", "href": "/platform"},
+                {"label": "Study abroad", "href": "/abroad"},
+                {"label": "Student sign in", "href": "/login"},
+                {"label": "Site admin", "href": "/admin"},
+            ],
+        },
+    ]
+    row = CmsPage(
+        slug="site-chrome",
+        title="Shared site chrome",
+        status=CmsStatus.published,
+        sections=[
+            {
+                "id": "site_footer",
+                "label": "Site footer",
+                "type": "footer",
+                "enabled": True,
+                "animation": None,
+                "props": {
+                    "columns": legacy_columns,
+                    "copyright": "© test",
+                },
+            }
+        ],
+    )
+    db_session.add(row)  # type: ignore[attr-defined]
+    db_session.commit()  # type: ignore[attr-defined]
+
+    _ensure_page(db_session, "site-chrome")  # type: ignore[arg-type]
+    db_session.refresh(row)  # type: ignore[attr-defined]
+    assert row.sections is not None
+    footer = next(section for section in row.sections if section["type"] == "footer")
+    columns = {column["heading"]: column["links"] for column in footer["props"]["columns"]}
+    assert columns["Courses"][0] == {
+        "label": "IELTS Academic & General",
+        "href": "/courses#catalogue",
+    }
+    assert columns["Courses"][-1] == {
+        "label": "Individual services",
+        "href": "/packages#services",
+    }
+    assert columns["Academy"][0] == {"label": "About Bloom", "href": "/custom-about"}
+    assert columns["Platform"][-1] == {"label": "Staff portal", "href": "/admin"}
+    assert footer["props"]["utility_links"] == [
+        {"label": "Privacy", "href": "/privacy"},
+        {"label": "Terms", "href": "/terms"},
+        {"label": "Careers", "href": "/careers"},
+    ]
+    assert footer["props"]["_seed_footer_prototype_parity_migrated"] is True
+
+    updated_sections = json.loads(json.dumps(row.sections))
+    updated_footer = next(section for section in updated_sections if section["type"] == "footer")
+    updated_footer["props"]["columns"] = legacy_columns
+    row.sections = updated_sections
+    db_session.commit()  # type: ignore[attr-defined]
+    _ensure_page(db_session, "site-chrome")  # type: ignore[arg-type]
+    db_session.refresh(row)  # type: ignore[attr-defined]
+    assert row.sections is not None
+    footer = next(section for section in row.sections if section["type"] == "footer")
+    columns = {column["heading"]: column["links"] for column in footer["props"]["columns"]}
+    assert columns["Courses"][0] == {"label": "IELTS Academic", "href": "/courses"}
+
+
+@requires_infra
 def test_seed_merge_fills_new_interactive_props_without_overwriting_edits(
     db_session: object,
 ) -> None:
@@ -345,6 +440,170 @@ def test_seed_merge_fills_nested_editor_keys_without_overwriting_edits(
 
 
 @requires_infra
+def test_home_migration_corrects_exact_legacy_prototype_content_and_animation(
+    db_session: object,
+) -> None:
+    legacy_founded_body = (
+        "Bloom began as three separate teaching practices — one in Muscat, one in Milan "
+        "and one in Shanghai — run by examiners who kept meeting the same problem: "
+        "students who understood English but could not show it under exam conditions. "
+        "In 2025 the three merged and moved their operations to Bengaluru, India, "
+        "where the academy is now headquartered."
+    )
+    row = CmsPage(
+        slug="home",
+        title="Home",
+        status=CmsStatus.published,
+        sections=[
+            {
+                "id": "sec_founded",
+                "label": "Founded",
+                "type": "rich_block",
+                "enabled": True,
+                "animation": None,
+                "props": {
+                    "body": legacy_founded_body,
+                    "cards": [
+                        {
+                            "title": "Bengaluru, India",
+                            "body": "Headquarters",
+                            "icon": "🇮🇳",
+                            "href": "/about",
+                        }
+                    ],
+                },
+            },
+            {
+                "id": "sec_universities",
+                "label": "Universities",
+                "type": "university_grid",
+                "enabled": True,
+                "animation": {"type": "marquee-ltr", "speed_s": 30},
+                "props": {"heading": "Admin edited heading", "universities": []},
+            },
+            {
+                "id": "sec_pricing",
+                "label": "Pricing",
+                "type": "pricing_tiers",
+                "enabled": True,
+                "animation": None,
+                "props": {
+                    "heading": "Pricing",
+                    "tiers": [
+                        {
+                            "name": "Core",
+                            "price": "£190",
+                            "period": "month",
+                            "features": [
+                                "All School notes, audio and lectures",
+                                "Vocabulary and grammar trainers",
+                                "Two mock exams a month",
+                                "Group classes, three a week",
+                            ],
+                            "cta_label": "Choose Core",
+                            "cta_href": "/login?mode=signup&plan=CORE",
+                            "highlighted": False,
+                        },
+                        {
+                            "name": "Plus",
+                            "price": "£999",
+                            "period": "month",
+                            "features": ["Admin custom feature"],
+                            "cta_label": "Choose Plus",
+                            "cta_href": "/login?mode=signup&plan=PLUS",
+                            "highlighted": True,
+                        },
+                    ],
+                },
+            },
+            {
+                "id": "sec_faculty",
+                "label": "Faculty",
+                "type": "staff_cards",
+                "enabled": True,
+                "animation": None,
+                "props": {
+                    "staff": [
+                        {
+                            "name": "Meriam Friaa",
+                            "slot": "leader-meriam",
+                            "photo_url": "",
+                            "lead": True,
+                        },
+                        {
+                            "name": "Dr. Elena Marchetti",
+                            "slot": "staff-em",
+                            "photo_url": "",
+                            "lead": False,
+                        },
+                    ]
+                },
+            },
+            {
+                "id": "sec_life",
+                "label": "Life",
+                "type": "life",
+                "enabled": True,
+                "animation": None,
+                "props": {
+                    "heading": "Life",
+                    "gallery": [
+                        {"caption": "Results day — Bengaluru · July 2026", "media_url": ""}
+                    ],
+                },
+            },
+            {
+                "id": "sec_contact",
+                "label": "Contact",
+                "type": "contact",
+                "enabled": True,
+                "animation": None,
+                "props": {
+                    "_seed_prototype_content_migrated": True,
+                    "phone": "+91 80 4718 2260",
+                    "address": "Prestige Tech Park, Marathahalli, Bengaluru 560103, India",
+                },
+            },
+        ],
+    )
+    db_session.add(row)  # type: ignore[attr-defined]
+    db_session.commit()  # type: ignore[attr-defined]
+
+    _ensure_home_page(db_session)
+    db_session.refresh(row)  # type: ignore[attr-defined]
+    assert row.sections is not None
+    by_id = {section["id"]: section for section in row.sections}
+
+    founded = by_id["sec_founded"]["props"]
+    assert "Bengaluru" not in founded["body"]
+    assert "<strong>Muscat</strong>" in founded["body"]
+    assert founded["cards"][0]["title"] == "Chhatrapati Sambhajinagar, India"
+
+    universities = by_id["sec_universities"]
+    assert universities["animation"]["type"] == "fade"
+    assert universities["props"]["heading"] == "Admin edited heading"
+    assert universities["props"]["_seed_prototype_animation_migrated"] is True
+
+    pricing = by_id["sec_pricing"]["props"]["tiers"]
+    assert pricing[0]["price"] == "€79"
+    assert pricing[0]["period"] == "/ month"
+    assert len(pricing[0]["features"]) == 6
+    assert pricing[1]["price"] == "£999"
+    assert pricing[1]["features"] == ["Admin custom feature"]
+
+    faculty = by_id["sec_faculty"]["props"]["staff"]
+    assert faculty[0]["photo_url"] == ""
+    assert faculty[1]["photo_url"] == "/site/staff-em.webp"
+
+    life = by_id["sec_life"]["props"]["gallery"]
+    assert life[0]["caption"] == "Results day — Chhatrapati Sambhajinagar · July 2026"
+
+    contact = by_id["sec_contact"]["props"]
+    assert contact["phone"] == "+91 240 471 8226"
+    assert contact["address"].startswith("8th Floor, 7 Hills")
+
+
+@requires_infra
 def test_legacy_home_row_migrates_to_interactive_seed_and_recoverable_retirement(
     db_session: object,
 ) -> None:
@@ -390,6 +649,11 @@ def test_legacy_home_row_migrates_to_interactive_seed_and_recoverable_retirement
     assert by_id["hero"]["props"]["headline"] == "Admin edited legacy headline"
     assert by_id["hero"]["props"]["headingStart"]
     assert by_id["sec_stats"]["type"] == "stats_strip"
+    assert by_id["sec_stats"]["props"]["destinations_title"] == "Our students go on to"
+    assert any(
+        item.get("name") == "University of Manchester"
+        for item in by_id["sec_stats"]["props"]["destinations"]
+    )
     assert by_id["sec_journey"]["type"] == "journey"
     assert by_id["sec_stories_scroll"]["type"] == "testimonial_scroll"
     assert by_id["sec_course_rail"]["type"] == "course_rail"

@@ -158,9 +158,7 @@ export function UniFilterSection({ props }: { props: UniFilterProps }) {
               </div>
               {u.note && (
                 <div className="note">
-                  <i>
-                    <Icon name="lightbulb" />
-                  </i>
+                  <Icon name="lightbulb" />
                   {u.note}
                 </div>
               )}

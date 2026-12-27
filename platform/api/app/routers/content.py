@@ -91,6 +91,217 @@ def _merge_missing_seed_values(existing: Any, seeded: Any) -> bool:
     return changed
 
 
+_LEGACY_PRICING_FEATURES = {
+    "Core": [
+        "All School notes, audio and lectures",
+        "Vocabulary and grammar trainers",
+        "Two mock exams a month",
+        "Group classes, three a week",
+    ],
+    "Plus": [
+        "Everything in Core",
+        "Unlimited writing evaluation",
+        "Unlimited speaking evaluation",
+        "Weekly mock exams",
+        "One 1-on-1 session a month",
+        "Personal error bank",
+    ],
+    "Premium": [
+        "Everything in Plus",
+        "Four 1-on-1 sessions a month",
+        "Priority marking within 12 hours",
+        "Examiner-led mock interviews",
+        "Monthly study plan review",
+        "Test entry and document support",
+    ],
+}
+_LEGACY_PRICING_PRICES = {"Core": "£190", "Plus": "£340", "Premium": "£520"}
+_LEGACY_FOUNDED_BODY = (
+    "Bloom began as three separate teaching practices — one in Muscat, one in Milan "
+    "and one in Shanghai — run by examiners who kept meeting the same problem: "
+    "students who understood English but could not show it under exam conditions. "
+    "In 2025 the three merged and moved their operations to Bengaluru, India, "
+    "where the academy is now headquartered."
+)
+
+# Exact pre-parity footer seed shape. Tuples are (label, href); the migration
+# replaces a column only when every existing item still matches this generated
+# seed, so admin reordering or customisation suppresses the upgrade.
+_LEGACY_FOOTER_LINKS = {
+    "Courses": (
+        ("IELTS Academic", "/courses"),
+        ("IELTS General Training", "/courses"),
+        ("TOEFL iBT", "/courses"),
+        ("PTE Academic", "/courses"),
+        ("OET · Medical English", "/medical"),
+        ("General English", "/courses"),
+    ),
+    "Academy": (
+        ("About Bloom", "/about"),
+        ("How we teach", "/ielts#how"),
+        ("Academic staff", "/about#staff"),
+        ("Results", "/results"),
+        ("Our reach", "/about#reach"),
+        ("Blog", "/blog"),
+    ),
+    "Platform": (
+        ("Free placement test", "/login?mode=signup"),
+        ("The School", "/platform"),
+        ("Writing Lab", "/platform"),
+        ("Study abroad", "/abroad"),
+        ("Student sign in", "/login"),
+        ("Site admin", "/admin"),
+    ),
+}
+
+
+def _merge_legacy_prototype_content(
+    section_id: Any, props: dict[str, Any], seed_props: dict[str, Any]
+) -> bool:
+    """Correct exact stale seeded copy superseded by the supplied prototype.
+
+    This is deliberately exact-match only: admin-customised values are left
+    alone, while values byte-identical to the legacy seed are upgraded once.
+    """
+    changed = False
+
+    # Contact corrections were added after the first content migration had
+    # already stamped the broad marker below on production rows. Keep them
+    # independent of that marker; exact matching still protects admin edits.
+    if section_id == "sec_contact":
+        if props.get("phone") == "+91 80 4718 2260" and seed_props.get("phone"):
+            props["phone"] = seed_props["phone"]
+            changed = True
+        legacy_address = "Prestige Tech Park, Marathahalli, Bengaluru 560103, India"
+        if props.get("address") == legacy_address and seed_props.get("address"):
+            props["address"] = seed_props["address"]
+            changed = True
+
+    marker = "_seed_prototype_content_migrated"
+    if props.get(marker):
+        return changed
+    props[marker] = True
+    changed = True
+
+    if section_id == "sec_founded":
+        if props.get("body") == _LEGACY_FOUNDED_BODY and seed_props.get("body"):
+            props["body"] = seed_props["body"]
+        cards = props.get("cards")
+        seed_cards = seed_props.get("cards")
+        if (
+            isinstance(cards, list)
+            and isinstance(seed_cards, list)
+            and cards
+            and seed_cards
+            and isinstance(cards[0], dict)
+            and isinstance(seed_cards[0], dict)
+            and cards[0].get("title") == "Bengaluru, India"
+        ):
+            cards[0]["title"] = seed_cards[0].get("title", cards[0]["title"])
+
+    if section_id == "sec_life":
+        gallery = props.get("gallery")
+        if isinstance(gallery, list):
+            for index, item in enumerate(gallery):
+                if not isinstance(item, dict):
+                    continue
+                if item.get("caption") == "Results day — Bengaluru · July 2026":
+                    seed_gallery = seed_props.get("gallery")
+                    replacement = (
+                        seed_gallery[index].get("caption")
+                        if isinstance(seed_gallery, list)
+                        and len(seed_gallery) > index
+                        and isinstance(seed_gallery[index], dict)
+                        else None
+                    )
+                    if replacement:
+                        item["caption"] = replacement
+
+    if section_id == "sec_faculty":
+        staff = props.get("staff")
+        seed_staff = seed_props.get("staff")
+        seed_elena = next(
+            (
+                item
+                for item in seed_staff
+                if isinstance(item, dict) and item.get("slot") == "staff-em"
+            ),
+            None,
+        ) if isinstance(seed_staff, list) else None
+        if isinstance(staff, list) and isinstance(seed_elena, dict):
+            for item in staff:
+                if (
+                    isinstance(item, dict)
+                    and item.get("slot") == "staff-em"
+                    and item.get("photo_url") == ""
+                    and seed_elena.get("photo_url")
+                ):
+                    item["photo_url"] = seed_elena["photo_url"]
+
+    if section_id == "sec_pricing":
+        tiers = props.get("tiers")
+        seed_tiers = seed_props.get("tiers")
+        if isinstance(tiers, list) and isinstance(seed_tiers, list):
+            for item, seed_item in zip(tiers, seed_tiers, strict=False):
+                if not isinstance(item, dict) or not isinstance(seed_item, dict):
+                    continue
+                name = item.get("name")
+                if not isinstance(name, str):
+                    continue
+                if item.get("price") == _LEGACY_PRICING_PRICES.get(name):
+                    item["price"] = seed_item.get("price", item["price"])
+                if item.get("period") == "month":
+                    item["period"] = seed_item.get("period", item["period"])
+                if item.get("features") == _LEGACY_PRICING_FEATURES.get(name):
+                    item["features"] = copy.deepcopy(seed_item.get("features", item["features"]))
+    return changed
+
+
+def _footer_link_pairs(links: Any) -> tuple[tuple[Any, Any], ...]:
+    if not isinstance(links, list):
+        return ()
+    return tuple(
+        (link.get("label"), link.get("href"))
+        for link in links
+        if isinstance(link, dict)
+    )
+
+
+def _merge_static_parity_footer_links(
+    props: dict[str, Any], seed_props: dict[str, Any]
+) -> bool:
+    """Upgrade only byte-identical generated footer columns to prototype parity.
+
+    The production footer predates the full prototype link structure. Exact-match
+    replacement keeps admin-edited columns authoritative while restoring the
+    missing prototype destinations on untouched rows.
+    """
+    if props.get("_seed_footer_prototype_parity_migrated"):
+        return False
+    props["_seed_footer_prototype_parity_migrated"] = True
+    columns = props.get("columns")
+    seed_columns = seed_props.get("columns")
+    if not isinstance(columns, list) or not isinstance(seed_columns, list):
+        return True
+    seed_by_heading = {
+        column["heading"]: column
+        for column in seed_columns
+        if isinstance(column, dict) and isinstance(column.get("heading"), str)
+    }
+    for column in columns:
+        if not isinstance(column, dict):
+            continue
+        heading = column.get("heading")
+        if not isinstance(heading, str):
+            continue
+        seed_column = seed_by_heading.get(heading)
+        if not isinstance(seed_column, dict):
+            continue
+        if _footer_link_pairs(column.get("links")) == _LEGACY_FOOTER_LINKS.get(heading):
+            column["links"] = copy.deepcopy(seed_column.get("links") or [])
+    return True
+
+
 def _insert_missing_nav_seed_link(
     links: list[Any], seed_links: list[Any], href: str
 ) -> bool:
@@ -152,9 +363,20 @@ def _merge_section_with_seed(
         changed = True
     props = dict(updated.get("props") or {})
     seed_props = seeded.get("props") or {}
+    section_id = updated.get("id")
+    if _merge_legacy_prototype_content(section_id, props, seed_props):
+        changed = True
+    if section_id == "sec_universities" and not props.get("_seed_prototype_animation_migrated"):
+        props["_seed_prototype_animation_migrated"] = True
+        changed = True
+        animation = updated.get("animation")
+        if isinstance(animation, dict) and animation.get("type") == "marquee-ltr":
+            updated["animation"] = copy.deepcopy(seeded.get("animation"))
     if _merge_missing_seed_values(props, seed_props):
         changed = True
     if updated.get("type") == "nav" and _merge_static_parity_nav_links(props, seed_props):
+        changed = True
+    if updated.get("type") == "footer" and _merge_static_parity_footer_links(props, seed_props):
         changed = True
     updated["props"] = props
     return updated, changed

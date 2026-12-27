@@ -68,6 +68,7 @@ const PATHS: Record<string, string> = {
   camera: "M2 5h3l1.5-2h3L11 5h3v9H2zM8 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
   "quote-left": "M6 4C4 4.7 3 6.3 3 9v3h4V8H4.5C4.5 6.7 5 5.7 6 5zM13 4c-2 .7-3 2.3-3 5v3h4V8h-2.5c0-1.3.5-2.3 1.5-3z",
   headphones: "M2 10V8a6 6 0 0 1 12 0v2M2 10h2v4H2zM12 10h2v4h-2z",
+  "file-pdf": "M3 1h7l4 4v10H3zM10 1v4h4M5 8h6M5 11h6M8 13v-5",
   "file-medical": "M3 1h7l4 4v10H3zM10 1v4h4M8 7v5M5.5 9.5h5",
   "user-doctor": "M8 7a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM3 14c0-2.5 2.2-4 5-4s5 1.5 5 4M5.5 10.5V13M7 12h3",
   google: "M14 8.2c0 3.6-2.4 6.3-6 6.3a6.5 6.5 0 1 1 0-13c1.7 0 3.3.6 4.5 1.7l-1.8 1.8C9.9 4.3 9 4 8 4a4 4 0 1 0 3.7 5.5H8V7h6z",
@@ -91,12 +92,29 @@ const PATHS: Record<string, string> = {
   "ai-codex": "M2 4l4 4-4 4M8 12h6",
 };
 
-export function Icon({ name, size = 14, className }: IconProps) {
+const BRAND_ICONS = new Set(["instagram", "youtube", "linkedin", "whatsapp", "google", "microsoft"]);
+
+export function Icon({ name, size, className }: IconProps) {
+  // The public bundle already loads Font Awesome for the interactive hero and
+  // rail. Use those same solid/brand glyphs here instead of redrawing lookalike
+  // paths so CMS-rendered sections match the prototype icon-for-icon. The two
+  // abstract Open-with-AI marks are not FA glyphs and remain inline SVG.
+  if (!name.startsWith("ai-")) {
+    const prefix = BRAND_ICONS.has(name) ? "fa-brands" : "fa-solid";
+    return (
+      <i
+        aria-hidden="true"
+        className={`${prefix} fa-${name}${className ? ` ${className}` : ""}`}
+        style={size == null ? undefined : { fontSize: size }}
+      />
+    );
+  }
+
   const d = PATHS[name] ?? PATHS.check;
   return (
     <svg
-      width={size}
-      height={size}
+      width={size ?? 14}
+      height={size ?? 14}
       viewBox="0 0 16 16"
       fill="none"
       stroke="currentColor"

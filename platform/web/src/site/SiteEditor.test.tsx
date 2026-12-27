@@ -97,7 +97,7 @@ describe("SiteEditor", () => {
     expect(screen.getByDisplayValue("Students")).toBeTruthy();
     expect(screen.getByDisplayValue("100")).toBeTruthy();
 
-    const addBtn = screen.getByText("+ Add item");
+    const addBtn = screen.getAllByText("+ Add item")[0];
     fireEvent.click(addBtn);
 
     expect(screen.getAllByDisplayValue("").length).toBeGreaterThan(0);

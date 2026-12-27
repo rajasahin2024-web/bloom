@@ -409,9 +409,7 @@ export function AuthPageSection({ props }: { props: AuthPageProps }) {
                     className={`rolebtn${role === r.key ? " on" : ""}`}
                     onClick={() => pickRole(r.key)}
                   >
-                    <i>
-                      <Icon name={r.icon} size={17} />
-                    </i>
+                    <Icon name={r.icon} size={17} />
                     <b>{r.name}</b>
                     <span>{r.sub}</span>
                   </button>

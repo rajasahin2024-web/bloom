@@ -112,20 +112,16 @@
         "heading": "Courses",
         "links": [
           {
-            "label": "IELTS Academic",
-            "href": "/courses"
-          },
-          {
-            "label": "IELTS General Training",
-            "href": "/courses"
+            "label": "IELTS Academic & General",
+            "href": "/courses#catalogue"
           },
           {
             "label": "TOEFL iBT",
-            "href": "/courses"
+            "href": "/packages?exam=toefl#build"
           },
           {
             "label": "PTE Academic",
-            "href": "/courses"
+            "href": "/courses#catalogue"
           },
           {
             "label": "OET · Medical English",
@@ -133,7 +129,15 @@
           },
           {
             "label": "General English",
-            "href": "/courses"
+            "href": "/courses#catalogue"
+          },
+          {
+            "label": "Build your own package",
+            "href": "/packages#build"
+          },
+          {
+            "label": "Individual services",
+            "href": "/packages#services"
           }
         ]
       },
@@ -157,12 +161,20 @@
             "href": "/results"
           },
           {
+            "label": "Study abroad",
+            "href": "/abroad"
+          },
+          {
             "label": "Our reach",
             "href": "/about#reach"
           },
           {
             "label": "Blog",
             "href": "/blog"
+          },
+          {
+            "label": "Careers",
+            "href": "/careers"
           }
         ]
       },
@@ -175,22 +187,26 @@
           },
           {
             "label": "The School",
-            "href": "/platform"
+            "href": "/platform#tour-school"
           },
           {
             "label": "Writing Lab",
-            "href": "/platform"
+            "href": "/platform#tour-write"
           },
           {
-            "label": "Study abroad",
-            "href": "/abroad"
+            "label": "Speaking Lab",
+            "href": "/platform#tour-speak"
+          },
+          {
+            "label": "Study plan",
+            "href": "/platform#tour-plan"
           },
           {
             "label": "Student sign in",
             "href": "/login"
           },
           {
-            "label": "Site admin",
+            "label": "Staff portal",
             "href": "/admin"
           }
         ]
@@ -228,6 +244,20 @@
       {
         "label": "Contact",
         "href": "/contact"
+      }
+    ],
+    "utility_links": [
+      {
+        "label": "Privacy",
+        "href": "/privacy"
+      },
+      {
+        "label": "Terms",
+        "href": "/terms"
+      },
+      {
+        "label": "Careers",
+        "href": "/careers"
       }
     ]
   },

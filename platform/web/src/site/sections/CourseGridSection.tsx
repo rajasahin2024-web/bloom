@@ -82,9 +82,7 @@ export function CourseGridSection({ props }: { props: CourseGridProps }) {
             <ul>
               {(c.features ?? []).map((f, j) => (
                 <li key={j} className={f.included ? undefined : "no"}>
-                  <i>
-                    <Icon name={f.included ? "check" : "xmark"} size={11} />
-                  </i>
+                  <Icon name={f.included ? "check" : "xmark"} size={11} />
                   {f.text}
                 </li>
               ))}

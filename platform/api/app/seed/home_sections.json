@@ -365,6 +365,30 @@
             "prefix": "",
             "suffix": ""
           }
+        ],
+        "destinations_title": "Our students go on to",
+        "destinations": [
+          {
+            "name": "University of Manchester"
+          },
+          {
+            "name": "UNSW Sydney"
+          },
+          {
+            "name": "University of Toronto"
+          },
+          {
+            "name": "King's College London"
+          },
+          {
+            "name": "TU Delft"
+          },
+          {
+            "name": "NHS Registration"
+          },
+          {
+            "name": "Canada PR"
+          }
         ]
       }
     },
@@ -433,43 +457,78 @@
             "icon": "graduation-cap",
             "title": "IELTS Academic & General",
             "body": "Our core programme. Four skills, all question types, and the band descriptors read literally rather than paraphrased.",
-            "href": "/courses"
+            "href": "/courses",
+            "bullets": [
+              "Academic for university admission",
+              "General Training for migration and work",
+              "Full 15-part curriculum by exam section"
+            ]
           },
           {
             "icon": "building-columns",
             "title": "TOEFL, PTE & Duolingo",
             "body": "The same skills, different formats and different scoring. We teach the format explicitly, because that is where most points are lost.",
-            "href": "/courses"
+            "href": "/courses",
+            "bullets": [
+              "TOEFL iBT — 0 to 120",
+              "PTE Academic — computer-scored",
+              "Duolingo English Test — adaptive"
+            ]
           },
           {
             "icon": "comments",
             "title": "General & spoken English",
             "body": "For students who need confident English for work, study or daily life rather than a certificate with a number on it.",
-            "href": "/courses"
+            "href": "/courses",
+            "bullets": [
+              "CEFR A1 to C2 progression",
+              "Workplace and interview English",
+              "Pronunciation by first language"
+            ]
           },
           {
             "icon": "user-check",
             "title": "One-to-one tutoring",
             "body": "Forty-five minutes with the teacher who specialises in the part you are stuck on. Same-day slots are usually available.",
-            "href": "/courses"
+            "href": "/courses",
+            "bullets": [
+              "Examiner-led speaking mocks",
+              "Line-by-line essay review",
+              "Video, chat or send work ahead"
+            ]
           },
           {
             "icon": "clipboard-check",
             "title": "Mock exams & marking",
             "body": "Full sittings under real timing, marked against the official descriptors, with a score report you could hand to a university.",
-            "href": "/results"
+            "href": "/results",
+            "bullets": [
+              "Ten papers, full and by section",
+              "Score conversions to every scale",
+              "Ranked list of what to fix next"
+            ]
           },
           {
             "icon": "stethoscope",
             "title": "OET & medical English",
             "body": "The Occupational English Test for doctors, nurses, dentists, pharmacists and other healthcare professionals — delivered with Future MedsAcademy.",
-            "href": "/medical"
+            "href": "/medical",
+            "bullets": [
+              "All twelve OET professions",
+              "Clinical role-plays with medics",
+              "GMC, NMC and AHPRA accepted"
+            ]
           },
           {
             "icon": "file-signature",
             "title": "Applications & entries",
             "body": "We book your test, check your documents and tell you honestly whether you are ready to sit it yet.",
-            "href": "/contact"
+            "href": "/contact",
+            "bullets": [
+              "Test-centre booking support",
+              "Readiness assessment before entry",
+              "University requirement guidance"
+            ]
           }
         ]
       }
@@ -486,11 +545,11 @@
       "props": {
         "eyebrow": "Where Bloom came from",
         "heading": "Founded in <em>2025</em>, in three countries at once.",
-        "body": "Bloom began as three separate teaching practices — one in Muscat, one in Milan and one in Shanghai — run by examiners who kept meeting the same problem: students who understood English but could not show it under exam conditions. In 2025 the three merged and moved their operations to Bengaluru, India, where the academy is now headquartered.",
+        "body": "Bloom began as three separate teaching practices — one in <strong>Muscat</strong>, one in <strong>Milan</strong> and one in <strong>Shanghai</strong> — run by examiners who kept meeting the same problem: students who understood English but could not show it under exam conditions.",
         "cards": [
           {
             "icon": "🇮🇳",
-            "title": "Bengaluru, India",
+            "title": "Chhatrapati Sambhajinagar, India",
             "body": "Headquarters · operations, platform, admissions",
             "href": "/about"
           },
@@ -511,6 +570,36 @@
             "title": "Shanghai, China",
             "body": "Founding centre · East Asia cohorts",
             "href": "/about"
+          }
+        ],
+        "layout": "founded",
+        "variant": "paper",
+        "body_secondary": "In 2025 the three merged and moved their operations to <strong>Chhatrapati Sambhajinagar, India</strong>, where the academy is now headquartered. The teaching still runs out of all four locations, which is why there is almost always a live class in your evening.",
+        "primary_btn": {
+          "label": "About Bloom & our team",
+          "href": "/about",
+          "icon": "people-group"
+        },
+        "secondary_btn": {
+          "label": "Talk to us",
+          "href": "/contact"
+        },
+        "stats": [
+          {
+            "value": "2025",
+            "label": "Founded"
+          },
+          {
+            "value": "4",
+            "label": "Locations"
+          },
+          {
+            "value": "34",
+            "label": "Countries taught"
+          },
+          {
+            "value": "8",
+            "label": "Teachers"
           }
         ]
       }
@@ -692,7 +781,15 @@
             "title": "Bloom Tutor",
             "body": "Knows your level, your target, your weakest skill and every error pattern in your writing — so its advice is specific, never generic."
           }
-        ]
+        ],
+        "eyebrow": "The platform",
+        "lead": "Your school, your practice, your feedback and your teacher — organised by the part of the exam each thing belongs to.",
+        "mid": true,
+        "cta": {
+          "label": "Try the platform free",
+          "href": "/login?mode=signup",
+          "icon": "arrow-right"
+        }
       }
     },
     {
@@ -723,7 +820,8 @@
             "title": "Your dashboard",
             "body": "Estimated band, days to your test, today's four study blocks and your streak — the first thing you see.",
             "url": "bloomielts.com/portal/dashboard",
-            "image_url": ""
+            "image_url": "",
+            "shot_label": "Drop a dashboard screenshot"
           },
           {
             "key": "write",
@@ -731,7 +829,8 @@
             "title": "Writing Lab",
             "body": "Submit an essay, get a band on all four criteria, every error corrected and a model answer to compare against.",
             "url": "bloomielts.com/portal/writing-lab",
-            "image_url": ""
+            "image_url": "",
+            "shot_label": "Drop a Writing Lab screenshot"
           },
           {
             "key": "speak",
@@ -739,7 +838,8 @@
             "title": "Speaking Lab",
             "body": "Real cue cards, a one-minute prep timer, recording, then fluency, vocabulary, grammar and pronunciation scored separately.",
             "url": "bloomielts.com/portal/speaking-lab",
-            "image_url": ""
+            "image_url": "",
+            "shot_label": "Drop a Speaking Lab screenshot"
           },
           {
             "key": "school",
@@ -747,7 +847,8 @@
             "title": "The School",
             "body": "Class notes, PDFs, audio drills and video lectures, filed under the exact part of the exam they belong to.",
             "url": "bloomielts.com/portal/school",
-            "image_url": ""
+            "image_url": "",
+            "shot_label": "Drop a School screenshot"
           },
           {
             "key": "plan",
@@ -755,7 +856,8 @@
             "title": "Your study plan",
             "body": "Every day to your test date, weighted to your weakest skill, with a mock every Saturday. Tick blocks off as you go.",
             "url": "bloomielts.com/portal/study-plan",
-            "image_url": ""
+            "image_url": "",
+            "shot_label": "Drop a Study Plan screenshot"
           }
         ],
         "note": "Also inside: vocabulary with spaced repetition, twelve grammar lessons, ten mock papers, Bloom Tutor, 1-on-1 booking, progress analytics and your receipts.",
@@ -984,7 +1086,26 @@
           }
         ],
         "eyebrow": "IELTS certificates",
-        "overall_label": "Overall Band Score"
+        "overall_label": "Overall Band Score",
+        "lead": "A selection of official Test Report Forms achieved by Bloom students this year. Every entry below corresponds to a certificate we have seen.",
+        "stats": [
+          {
+            "value": "7.2",
+            "label": "Average overall band<br>achieved this year"
+          },
+          {
+            "value": "92%",
+            "label": "Reached or exceeded<br>their target band"
+          },
+          {
+            "value": "68%",
+            "label": "Achieved Band 7.0<br>or above"
+          },
+          {
+            "value": "1.4",
+            "label": "Average band gain<br>from placement"
+          }
+        ]
       }
     },
     {
@@ -1003,52 +1124,107 @@
             "name": "Meriam Friaa",
             "role": "Operational Leader",
             "photo_url": "",
-            "bio": "Runs everything that is not a lesson — admissions, timetabling, teacher allocation, exam entries and the FMA Overseas partnership. Rebuilt the academy around measurement rather than goodwill; retention went from 71% to 94%."
+            "bio": "Runs everything that is not a lesson — admissions, timetabling, teacher allocation, exam entries and the FMA Overseas partnership. Rebuilt the academy around measurement rather than goodwill; retention went from 71% to 94%.",
+            "from": "Tunisia · based in Chhatrapati Sambhajinagar",
+            "spec": "Operations · Admissions · Student success",
+            "langs": "English · French · Arabic · Italian",
+            "years": 9,
+            "lead": true,
+            "slot": "leader-meriam"
           },
           {
             "name": "Dr. Sarah Whitfield",
             "role": "Former IELTS Examiner · Listening & Reading Lead",
             "photo_url": "",
-            "bio": "Fourteen years marking IELTS Listening and Reading. Specialises in students who understand the content but lose marks on transfer and timing."
+            "bio": "Fourteen years marking IELTS Listening and Reading. Specialises in students who understand the content but lose marks on transfer and timing.",
+            "from": "United Kingdom",
+            "spec": "Listening accuracy · Reading speed",
+            "langs": "English · French",
+            "years": 14,
+            "lead": false,
+            "slot": "staff-sw"
           },
           {
             "name": "Dr. Elena Marchetti",
             "role": "Writing Examiner & Trainer",
-            "photo_url": "",
-            "bio": "Trains IELTS writing examiners. Marks your essay against the official descriptors line by line, then rewrites one paragraph with you so you can see the difference."
+            "photo_url": "/site/staff-em.webp",
+            "bio": "Trains IELTS writing examiners. Marks your essay against the official descriptors line by line, then rewrites one paragraph with you so you can see the difference.",
+            "from": "Italy · Milan centre",
+            "spec": "Task 2 structure · Band 7 grammar",
+            "langs": "English · Italian · Spanish",
+            "years": 11,
+            "lead": false,
+            "slot": "staff-em"
           },
           {
             "name": "Michael Chen",
             "role": "Speaking Examiner & Pronunciation Coach",
             "photo_url": "",
-            "bio": "Full mock interviews under exam conditions with immediate criterion-by-criterion feedback. Particularly strong on pronunciation for Mandarin, Cantonese and Vietnamese speakers."
+            "bio": "Full mock interviews under exam conditions with immediate criterion-by-criterion feedback. Particularly strong on pronunciation for Mandarin, Cantonese and Vietnamese speakers.",
+            "from": "Singapore · Shanghai centre",
+            "spec": "Part 2 fluency · Pronunciation",
+            "langs": "English · Mandarin",
+            "years": 9,
+            "lead": false,
+            "slot": "staff-mc"
           },
           {
             "name": "James Okonkwo",
             "role": "IELTS Trainer · Reading Strategy",
             "photo_url": "",
-            "bio": "Reading strategy specialist. If you understand the passages but never finish the paper, this is the teacher to book."
+            "bio": "Reading strategy specialist. If you understand the passages but never finish the paper, this is the teacher to book.",
+            "from": "Nigeria",
+            "spec": "Reading timing · Task 1 reports",
+            "langs": "English",
+            "years": 12,
+            "lead": false,
+            "slot": "staff-jo"
           },
           {
             "name": "Anjali Prasad",
             "role": "Senior Tutor · South Asia Programme",
             "photo_url": "",
-            "bio": "Works almost exclusively with Hindi, Urdu, Bengali and Tamil speakers. Targets articles, tense consistency and the direct-translation habits that cap students at Band 6."
+            "bio": "Works almost exclusively with Hindi, Urdu, Bengali and Tamil speakers. Targets articles, tense consistency and the direct-translation habits that cap students at Band 6.",
+            "from": "India · Chhatrapati Sambhajinagar HQ",
+            "spec": "Articles & tenses · Essay planning",
+            "langs": "English · Hindi · Bengali",
+            "years": 8,
+            "lead": false,
+            "slot": "staff-ap"
           },
           {
             "name": "Dr. Hana Al-Balushi",
             "role": "OET & Medical English Lead",
             "photo_url": "",
-            "bio": "Leads the medical track for doctors, nurses and dentists sitting OET or the IELTS 7.0-each requirement for GMC, NMC and DHA registration."
+            "bio": "Leads the medical track for doctors, nurses and dentists sitting OET or the IELTS 7.0-each requirement for GMC, NMC and DHA registration.",
+            "from": "Oman · Muscat centre",
+            "spec": "OET · Medical English · IELTS 7.0 each",
+            "langs": "English · Arabic",
+            "years": 10,
+            "lead": false,
+            "slot": "staff-hb"
           },
           {
             "name": "Li Wei",
             "role": "Senior Tutor · East Asia Programme",
             "photo_url": "",
-            "bio": "Focuses on the obstacles specific to Mandarin and Cantonese speakers: final consonants, plural and past-tense endings, and extending answers past one sentence."
+            "bio": "Focuses on the obstacles specific to Mandarin and Cantonese speakers: final consonants, plural and past-tense endings, and extending answers past one sentence.",
+            "from": "China · Shanghai centre",
+            "spec": "Speaking extension · Final consonants",
+            "langs": "English · Mandarin · Cantonese",
+            "years": 7,
+            "lead": false,
+            "slot": "staff-lw"
           }
         ],
-        "eyebrow": "Who teaches you"
+        "eyebrow": "Who teaches you",
+        "lead": "Nobody at Bloom teaches all four skills. Each teacher marks one part of the exam for a living, which is why the feedback names the descriptor rather than saying \"be more academic\".",
+        "limit": 5,
+        "cta": {
+          "label": "Meet the whole team",
+          "href": "/about",
+          "icon": "people-group"
+        }
       }
     },
     {
@@ -1069,7 +1245,8 @@
             "before_band": "6.0",
             "after_band": "7.5",
             "quote": "I had taken IELTS twice and got 6.0 for writing both times without ever understanding why. Bloom marked my first essay against the four criteria and the problem was obvious in ten minutes.",
-            "course": "Manchester MSc"
+            "course": "Manchester MSc",
+            "from": "Delhi, India"
           },
           {
             "name": "Li Chen",
@@ -1077,7 +1254,8 @@
             "before_band": "6.5",
             "after_band": "7.5",
             "quote": "My reading comprehension was fine — I just never finished the paper. James timed my skim and taught me to locate rather than read. That single change was worth a band.",
-            "course": "UNSW Engineering"
+            "course": "UNSW Engineering",
+            "from": "Shanghai, China"
           },
           {
             "name": "Aisha Khan",
@@ -1085,10 +1263,12 @@
             "before_band": "6.0",
             "after_band": "7.5",
             "quote": "I needed 7.0 in every band for nursing registration and speaking was holding me back. Michael showed me I was stopping at seventy seconds in Part 2.",
-            "course": "NHS Registration"
+            "course": "NHS Registration",
+            "from": "Lahore, Pakistan"
           }
         ],
-        "eyebrow": "Our students"
+        "eyebrow": "Our students",
+        "lead": "Every band here was verified against an official test result. We do not publish an outcome we have not seen the certificate for."
       }
     },
     {
@@ -1272,8 +1452,8 @@
       "type": "university_grid",
       "enabled": true,
       "animation": {
-        "type": "marquee-ltr",
-        "speed_s": 30
+        "type": "fade",
+        "delay_ms": 0
       },
       "props": {
         "heading": "Universities that have <em>admitted Bloom students</em>.",
@@ -1281,45 +1461,148 @@
           {
             "name": "University of Manchester",
             "logo_url": "",
-            "href": "/abroad"
+            "href": "/abroad",
+            "country": "United Kingdom",
+            "flag": "🇬🇧",
+            "city": "Manchester",
+            "rank": 34,
+            "tuition": "£28,000",
+            "intake": "Sep · Jan",
+            "course": "MSc Data Science",
+            "ielts": "6.5",
+            "perSkill": "no band below 6.0",
+            "toefl": "90",
+            "featured": true,
+            "photo_slot": "uni-manchester"
           },
           {
             "name": "King's College London",
             "logo_url": "",
-            "href": "/abroad"
+            "href": "/abroad",
+            "country": "United Kingdom",
+            "flag": "🇬🇧",
+            "city": "London",
+            "rank": 40,
+            "tuition": "£33,450",
+            "intake": "Sep",
+            "course": "MSc Public Health",
+            "ielts": "7.0",
+            "perSkill": "6.5 in writing",
+            "toefl": "100",
+            "featured": true,
+            "photo_slot": "uni-kcl"
           },
           {
             "name": "UNSW Sydney",
             "logo_url": "",
-            "href": "/abroad"
+            "href": "/abroad",
+            "country": "Australia",
+            "flag": "🇦🇺",
+            "city": "Sydney",
+            "rank": 19,
+            "tuition": "A$52,000",
+            "intake": "Feb · Jul · Sep",
+            "course": "MEng Civil",
+            "ielts": "6.5",
+            "perSkill": "6.0 each",
+            "toefl": "90",
+            "featured": true,
+            "photo_slot": "uni-unsw"
           },
           {
             "name": "University of Toronto",
             "logo_url": "",
-            "href": "/abroad"
+            "href": "/abroad",
+            "country": "Canada",
+            "flag": "🇨🇦",
+            "city": "Toronto",
+            "rank": 21,
+            "tuition": "C$58,000",
+            "intake": "Sep",
+            "course": "MA Economics",
+            "ielts": "7.0",
+            "perSkill": "no minimum stated",
+            "toefl": "100",
+            "featured": false,
+            "photo_slot": "uni-toronto"
           },
           {
             "name": "TU Delft",
             "logo_url": "",
-            "href": "/abroad"
+            "href": "/abroad",
+            "country": "Netherlands",
+            "flag": "🇳🇱",
+            "city": "Delft",
+            "rank": 47,
+            "tuition": "€21,000",
+            "intake": "Sep",
+            "course": "MSc Aerospace Engineering",
+            "ielts": "6.5",
+            "perSkill": "6.0 each",
+            "toefl": "90",
+            "featured": false,
+            "photo_slot": "uni-delft"
           },
           {
             "name": "Trinity College Dublin",
             "logo_url": "",
-            "href": "/abroad"
+            "href": "/abroad",
+            "country": "Ireland",
+            "flag": "🇮🇪",
+            "city": "Dublin",
+            "rank": 87,
+            "tuition": "€26,000",
+            "intake": "Sep",
+            "course": "MSc Computer Science",
+            "ielts": "6.5",
+            "perSkill": "6.0 each",
+            "toefl": "88",
+            "featured": false,
+            "photo_slot": "uni-tcd"
           },
           {
             "name": "University of Pavia",
             "logo_url": "",
-            "href": "/abroad"
+            "href": "/abroad",
+            "country": "Italy",
+            "flag": "🇮🇹",
+            "city": "Pavia",
+            "rank": 601,
+            "tuition": "€3,900",
+            "intake": "Sep",
+            "course": "Medicine & Surgery (English)",
+            "ielts": "B2 equivalent",
+            "perSkill": "IMAT entrance exam required",
+            "toefl": "—",
+            "featured": true,
+            "photo_slot": "uni-pavia"
           },
           {
             "name": "RWTH Aachen",
             "logo_url": "",
-            "href": "/abroad"
+            "href": "/abroad",
+            "country": "Germany",
+            "flag": "🇩🇪",
+            "city": "Aachen",
+            "rank": 99,
+            "tuition": "€0 (semester fee)",
+            "intake": "Oct · Apr",
+            "course": "MSc Mechanical Engineering",
+            "ielts": "6.5",
+            "perSkill": "no minimum stated",
+            "toefl": "90",
+            "featured": false,
+            "photo_slot": "uni-rwth"
           }
         ],
-        "eyebrow": "Where our students go"
+        "eyebrow": "Where our students go",
+        "lead": "The English requirement shown is the one the department enforces, per-skill minimum included. That per-skill rule is what catches most applicants out — we plan your target around it from day one.",
+        "limit": 6,
+        "cta": {
+          "label": "See the full university network",
+          "href": "/abroad",
+          "icon": "graduation-cap"
+        }
       }
     },
     {
@@ -1337,6 +1620,25 @@
         "cta": {
           "label": "Study abroad pathways",
           "href": "/abroad"
+        },
+        "eyebrow": "Accepted everywhere",
+        "flags": [
+          "🇬🇧 United Kingdom",
+          "🇦🇺 Australia",
+          "🇨🇦 Canada",
+          "🇺🇸 United States",
+          "🇳🇿 New Zealand",
+          "🇮🇪 Ireland",
+          "🇳🇱 Netherlands",
+          "🇩🇪 Germany",
+          "🇮🇹 Italy",
+          "🇦🇪 UAE",
+          "🇴🇲 Oman",
+          "🇸🇬 Singapore"
+        ],
+        "secondary_cta": {
+          "label": "Medical English & OET",
+          "href": "/medical"
         }
       }
     },
@@ -1450,13 +1752,18 @@
         "tiers": [
           {
             "name": "Core",
-            "price": "£190",
-            "period": "month",
+            "price": "€79",
+            "period": "/ month",
+            "description": "Self-study with the full curriculum and group classes.",
+            "icon": "seedling",
+            "tone": "sky",
             "features": [
               "All School notes, audio and lectures",
               "Vocabulary and grammar trainers",
               "Two mock exams a month",
-              "Group classes, three a week"
+              "Group classes, three a week",
+              "— One-to-one tutoring",
+              "— Writing and speaking evaluation"
             ],
             "cta_label": "Choose Core",
             "cta_href": "/login?mode=signup&plan=CORE",
@@ -1464,8 +1771,11 @@
           },
           {
             "name": "Plus",
-            "price": "£340",
-            "period": "month",
+            "price": "€139",
+            "period": "/ month",
+            "description": "The full method — practice plus real feedback on everything.",
+            "icon": "star",
+            "tone": "leaf",
             "features": [
               "Everything in Core",
               "Unlimited writing evaluation",
@@ -1481,8 +1791,11 @@
           },
           {
             "name": "Premium",
-            "price": "£520",
-            "period": "month",
+            "price": "€209",
+            "period": "/ month",
+            "description": "Examiner-led, for a deadline that cannot move.",
+            "icon": "crown",
+            "tone": "amber",
             "features": [
               "Everything in Plus",
               "Four 1-on-1 sessions a month",
@@ -1496,7 +1809,9 @@
             "highlighted": false
           }
         ],
-        "eyebrow": "Courses"
+        "eyebrow": "Courses",
+        "lead": "Monthly, cancel any time. The placement test and your English profile are free, whether you enrol or not.",
+        "note": "Deposit of 25% secures a place · free cancellation up to 14 days before your cohort starts · student and group discounts available"
       }
     },
     {
@@ -1514,50 +1829,74 @@
           {
             "label": "India",
             "value": "712",
-            "pct": 60
+            "pct": 100,
+            "flag": "🇮🇳"
           },
           {
             "label": "China",
             "value": "564",
-            "pct": 60
+            "pct": 79,
+            "flag": "🇨🇳"
           },
           {
             "label": "Pakistan",
             "value": "398",
-            "pct": 60
+            "pct": 56,
+            "flag": "🇵🇰"
           },
           {
             "label": "Vietnam",
             "value": "291",
-            "pct": 60
+            "pct": 41,
+            "flag": "🇻🇳"
           },
           {
             "label": "Bangladesh",
             "value": "236",
-            "pct": 60
+            "pct": 33,
+            "flag": "🇧🇩"
           },
           {
             "label": "Nigeria",
             "value": "172",
-            "pct": 60
+            "pct": 24,
+            "flag": "🇳🇬"
           },
           {
             "label": "Philippines",
             "value": "138",
-            "pct": 60
+            "pct": 19,
+            "flag": "🇵🇭"
           },
           {
             "label": "Türkiye",
             "value": "104",
-            "pct": 60
+            "pct": 14,
+            "flag": "🇹🇷"
           },
           {
             "label": "26 other countries",
             "value": "225",
-            "pct": 60
+            "pct": 31,
+            "flag": "🌍"
           }
         ],
-        "eyebrow": "Our reach"
+        "eyebrow": "Our reach",
+        "lead": "2,840 students in 34 countries, taught out of Chhatrapati Sambhajinagar, Muscat, Milan and Shanghai. Classes run across four time zones, so a live session is always within reach of your evening.",
+        "stats": [
+          {
+            "value": "3",
+            "label": "Time zones served daily"
+          },
+          {
+            "value": "6",
+            "label": "Languages our staff speak"
+          },
+          {
+            "value": "24/7",
+            "label": "Platform access"
+          }
+        ]
       }
     },
     {
@@ -1574,22 +1913,32 @@
         "gallery": [
           {
             "media_url": "",
-            "caption": "Results day — Bengaluru · July 2026"
+            "caption": "Results day — Chhatrapati Sambhajinagar · July 2026",
+            "slot": "home-1"
           },
           {
             "media_url": "",
-            "caption": "Speaking workshop — Muscat · Part 2 long turns"
+            "caption": "Speaking workshop — Muscat · Part 2 long turns",
+            "slot": "home-2"
           },
           {
             "media_url": "",
-            "caption": "Marking session — Milan · all four descriptors"
+            "caption": "Marking session — Milan · all four descriptors",
+            "slot": "home-3"
           },
           {
             "media_url": "",
-            "caption": "Autumn intake — Shanghai · first week"
+            "caption": "Autumn intake — Shanghai · first week",
+            "slot": "home-4"
           }
         ],
-        "eyebrow": "Inside Bloom"
+        "eyebrow": "Inside Bloom",
+        "lead": "Results days, speaking workshops, marking sessions and send-offs — photographs from Chhatrapati Sambhajinagar, Muscat, Milan and Shanghai.",
+        "cta": {
+          "label": "More moments from the academy",
+          "href": "/about",
+          "icon": "images"
+        }
       }
     },
     {
@@ -1608,7 +1957,72 @@
           "label": "Explore the platform",
           "href": "/platform"
         },
-        "eyebrow": "Explore Bloom"
+        "eyebrow": "Explore Bloom",
+        "links": [
+          {
+            "icon": "circle-question",
+            "tone": "sky",
+            "title": "The exam explained",
+            "body": "Every section, the nine-band scale and what each band unlocks, plus the question types that decide your score.",
+            "href": "/ielts"
+          },
+          {
+            "icon": "desktop",
+            "tone": "leaf",
+            "title": "Inside the platform",
+            "body": "A tour of the labs, the School and the study plan you log into every day.",
+            "href": "/platform"
+          },
+          {
+            "icon": "layer-group",
+            "tone": "amb",
+            "title": "Courses & pricing",
+            "body": "Three ways in, all with the full platform. Plus every question we get asked before enrolment.",
+            "href": "/courses"
+          },
+          {
+            "icon": "award",
+            "tone": "cor",
+            "title": "Results & students",
+            "body": "Verified Test Report Forms, band jumps and the students behind them.",
+            "href": "/results"
+          },
+          {
+            "icon": "plane-departure",
+            "tone": "vio",
+            "title": "Study abroad",
+            "body": "How your Bloom band becomes a university offer, with FMA Overseas.",
+            "href": "/abroad"
+          },
+          {
+            "icon": "stethoscope",
+            "tone": "cor",
+            "title": "Medical English",
+            "body": "OET for GMC, NMC and AHPRA registration, taught with Future MedsAcademy clinicians.",
+            "href": "/medical"
+          },
+          {
+            "icon": "newspaper",
+            "tone": "sky",
+            "title": "Blog & guides",
+            "body": "Band-by-band strategy, exam format updates and university requirement guides.",
+            "href": "/blog"
+          },
+          {
+            "icon": "people-group",
+            "tone": "leaf",
+            "title": "About & our team",
+            "body": "Why Bloom exists, who teaches here, and where our 2,840 students come from.",
+            "href": "/about"
+          },
+          {
+            "icon": "envelope",
+            "tone": "amb",
+            "title": "Talk to us",
+            "body": "A free consultation and an honest assessment, whatever your current band.",
+            "href": "/contact"
+          }
+        ]
       }
     },
     {
@@ -1623,9 +2037,9 @@
       "props": {
         "heading": "Find out what band you would get <em>today</em>.",
         "body": "Twenty-five minutes, six parts, and a real CEFR level at the end of it. Free, and yours whether you enrol or not.",
-        "phone": "+91 80 4718 2260",
+        "phone": "+91 240 471 8226",
         "email": "hello@bloomielts.com",
-        "address": "Prestige Tech Park, Marathahalli, Bengaluru 560103, India",
+        "address": "8th Floor, 7 Hills, Opposite High Court, Jalna Road, Sancheti Nagar, Town Center, Chhatrapati Sambhajinagar (Aurangabad), Maharashtra 431003, India",
         "map_url": "",
         "form_enabled": true,
         "primary_btn": {

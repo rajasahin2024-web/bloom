@@ -1318,6 +1318,7 @@ export function CourseRailSection({
     let over = 0;
     let tiltFrame = 0;
     let resizeTimer = 0;
+    let disposed = false;
 
     const resetCardMotion = () => {
       cardRefs.current.forEach((card) => {
@@ -1384,11 +1385,18 @@ export function CourseRailSection({
 
     measure();
     resizeTimer = window.setTimeout(measure, 600);
+    const remeasure = () => {
+      if (!disposed) measure();
+    };
+    void document.fonts?.ready.then(remeasure);
+    window.addEventListener("load", remeasure);
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", measure);
     return () => {
+      disposed = true;
       window.clearTimeout(resizeTimer);
       if (tiltFrame) window.cancelAnimationFrame(tiltFrame);
+      window.removeEventListener("load", remeasure);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", measure);
       resetCardMotion();

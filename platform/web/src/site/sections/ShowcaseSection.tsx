@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Head, Section } from "./shared";
 import { Icon } from "./Icon";
+import { ImageSlot } from "./ImageSlot";
 import type { SectionAnimation } from "./types";
 
 interface TourTab {
@@ -70,6 +71,22 @@ const DEFAULT_TABS: TourTab[] = [
 const DEFAULT_NOTE =
   "Also inside: vocabulary with spaced repetition, twelve grammar lessons, ten mock papers, Bloom Tutor, 1-on-1 booking, progress analytics and your receipts.";
 
+const PROTOTYPE_TOUR_KEYS = ["dash", "write", "speak", "school", "plan"];
+
+type TourWindow = Window & { pickTour?: (key: string) => void };
+
+function pickTourInDom(key: string) {
+  document.querySelectorAll<HTMLElement>(".tpick").forEach((button) => {
+    button.classList.toggle("on", button.dataset.tour === key);
+  });
+  document.querySelectorAll<HTMLElement>("[id^='tourSlot-']").forEach((slot) => {
+    slot.style.display = slot.id === `tourSlot-${key}` ? "block" : "none";
+  });
+  const url = document.getElementById("tourUrl");
+  const active = document.querySelector<HTMLElement>(`.tpick[data-tour="${key}"]`);
+  if (url && active?.dataset.url) url.textContent = active.dataset.url;
+}
+
 export function ShowcaseSection({
   props,
 }: {
@@ -83,6 +100,21 @@ export function ShowcaseSection({
   const tabs = props.tabs?.length ? props.tabs : DEFAULT_TABS;
   const [active, setActive] = useState(tabs[0]?.key ?? "dash");
   const tour = tabs.find((t) => t.key === active) ?? tabs[0];
+  const hasCustomShot = Boolean(media?.url) || tabs.some((t) => Boolean(t.image_url));
+  const hasPrototypeTourKeys = PROTOTYPE_TOUR_KEYS.every((key) => tabs.some((t) => t.key === key));
+  const usePrototypeScenes = !hasCustomShot && hasPrototypeTourKeys;
+
+  useEffect(() => {
+    if (!usePrototypeScenes) return;
+    const tourWindow = window as TourWindow;
+    if (!tourWindow.pickTour) tourWindow.pickTour = pickTourInDom;
+    if (document.querySelector("script[data-bloom-platform-runtime]")) return;
+    const script = document.createElement("script");
+    script.src = "/bloom-platform.js";
+    script.async = false;
+    script.dataset.bloomPlatformRuntime = "true";
+    document.body.appendChild(script);
+  }, [usePrototypeScenes]);
 
   return (
     <Section id="tour" padTop={pad_top} padBottom={pad_bottom}>
@@ -94,7 +126,12 @@ export function ShowcaseSection({
               key={t.key}
               type="button"
               className={`tpick${t.key === active ? " on" : ""}`}
-              onClick={() => setActive(t.key)}
+              data-tour={t.key}
+              data-url={t.url}
+              onClick={() => {
+                setActive(t.key);
+                (window as TourWindow).pickTour?.(t.key);
+              }}
             >
               <div className="ic">
                 <Icon name={t.icon ?? "check"} />
@@ -130,39 +167,31 @@ export function ShowcaseSection({
               <i style={{ background: "#ef6a5a" }} />
               <i style={{ background: "#f0a13a" }} />
               <i style={{ background: "#5da35f" }} />
-              <span className="url">{tour?.url}</span>
+              <span className="url" id="tourUrl">{tour?.url}</span>
             </div>
             <div className="body">
               {tabs.map((t) => (
                 <div
                   key={t.key}
+                  id={`tourSlot-${t.key}`}
                   style={{
                     position: "absolute",
                     inset: 0,
                     display: t.key === active ? "block" : "none",
                   }}
                 >
-                  {(t.image_url || (media?.type !== "video" && media?.url)) ? (
+                  {usePrototypeScenes ? null : (t.image_url || (media?.type !== "video" && media?.url)) ? (
                     <img
                       src={t.image_url || media?.url}
                       alt={t.title}
                       style={{ width: "100%", height: "100%", objectFit: "cover" }}
                     />
                   ) : (
-                    <div
-                      style={{
-                        position: "absolute",
-                        inset: 10,
-                        border: "1.5px dashed var(--line-2, #d8ddd8)",
-                        borderRadius: 10,
-                        display: "grid",
-                        placeItems: "center",
-                        fontSize: 12,
-                        color: "var(--ink-4)",
-                      }}
-                    >
-                      {t.shot_label ?? `Drop a ${t.title} screenshot`}
-                    </div>
+                    <ImageSlot
+                      shape="rect"
+                      placeholder={t.shot_label ?? `Drop a ${t.title} screenshot`}
+                      style={{ position: "absolute", inset: 0, aspectRatio: "auto" }}
+                    />
                   )}
                 </div>
               ))}

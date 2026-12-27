@@ -12,6 +12,7 @@ interface TestimonialCardsProps {
     after_band: number;
     quote: string;
     course: string;
+    from?: string;
   }[];
 }
 
@@ -34,7 +35,7 @@ export function TestimonialCardsSection({ props }: { props: TestimonialCardsProp
                 <div className="tav">{ini}</div>
                 <div>
                   <div className="nm">{s.name}</div>
-                  <div className="mt">{s.course}</div>
+                  <div className="mt">{s.from ? `${s.from} · ` : ""}{s.course}</div>
                 </div>
                 <div className="jump">
                   <span className="a">{Number(s.before_band).toFixed(1)}</span>

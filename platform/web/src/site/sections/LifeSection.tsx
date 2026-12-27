@@ -1,4 +1,6 @@
-import { Head, Section } from "./shared";
+import { Cap, Head, Section } from "./shared";
+import { Icon } from "./Icon";
+import { ImageSlot } from "./ImageSlot";
 
 interface LifeProps {
   eyebrow?: string;
@@ -6,7 +8,8 @@ interface LifeProps {
   lead?: string;
   mid?: boolean;
   variant?: string;
-  gallery: { media_url: string; caption: string }[];
+  cta?: { label: string; href: string; icon?: string };
+  gallery: { media_url: string; caption: string; slot?: string }[];
 }
 
 export function LifeSection({ props }: { props: LifeProps }) {
@@ -16,26 +19,39 @@ export function LifeSection({ props }: { props: LifeProps }) {
     lead,
     mid = true,
     variant = "paper",
+    cta,
     gallery,
   } = props;
   return (
     <Section variant={variant === "dark" ? "dark" : "paper"} id="life">
       <Head eyebrow={eyebrow} heading={heading} lead={lead} mid={mid} />
       <div className="pband rv">
-        {gallery.map((g, i) => (
-          <div key={i} className="ph">
-            {g.media_url ? (
-              <img src={g.media_url} alt={g.caption} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-            ) : null}
-            <div className="lc">
-              <b>{g.caption.split(" — ")[0]}</b>
-              {g.caption.includes(" — ") && (
-                <small>{g.caption.split(" — ").slice(1).join(" — ")}</small>
-              )}
+        {gallery.map((g, i) => {
+          const [title, ...rest] = g.caption.split(" — ");
+          const sub = rest.join(" — ");
+          return (
+            <div key={g.slot ?? i} className="ph">
+              <ImageSlot
+                shape="rect"
+                src={g.media_url || undefined}
+                alt={g.caption}
+                placeholder={g.caption}
+              />
+              <Cap>
+                {title}
+                {sub && <small>{sub}</small>}
+              </Cap>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
+      {cta?.label && (
+        <div style={{ textAlign: "center", marginTop: 26 }}>
+          <a className="btn btn-ghost" href={cta.href}>
+            {cta.icon && <Icon name={cta.icon} />} {cta.label}
+          </a>
+        </div>
+      )}
     </Section>
   );
 }

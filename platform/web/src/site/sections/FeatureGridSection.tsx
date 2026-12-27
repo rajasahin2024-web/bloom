@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Head, Inline, Section } from "./shared";
 import { fmtDate } from "../format";
 import { Icon } from "./Icon";
@@ -31,6 +32,91 @@ interface FeatureGridProps {
   pad_top?: number;
   pad_bottom?: number;
   features: FeatureItem[];
+}
+
+function FeatureFx({ index }: { index: number }) {
+  if (index === 0) {
+    return (
+      <div className="fx" aria-hidden="true">
+        <div className="fx-files">
+          {["headphones", "book-open", "video", "file-pdf"].map((icon) => (
+            <div key={icon}>
+              <Icon name={icon} />
+              <span />
+              <span />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  if (index === 1) {
+    return (
+      <div className="fx" aria-hidden="true">
+        <div className="fx-write">
+          <div style={{ width: "92%" }} />
+          <div className="e" style={{ width: "100%" }} />
+          <div style={{ width: "84%" }} />
+          <div className="e e2" style={{ width: "96%" }} />
+          <div style={{ width: "58%" }} />
+        </div>
+        <div className="fx-bd">7.0</div>
+      </div>
+    );
+  }
+  if (index === 2) {
+    return (
+      <div className="fx" aria-hidden="true">
+        <div className="fx-wave">
+          {Array.from({ length: 26 }, (_, i) => (
+            <i
+              key={i}
+              style={{ "--d": i, "--h": `${18 + Math.abs(Math.sin(i * 0.7)) * 50}px` } as CSSProperties}
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
+  if (index === 3) {
+    return (
+      <div className="fx" aria-hidden="true">
+        <div className="fx-flip">
+          <div className="in">
+            <div className="fc">
+              <div>
+                <small>Band 7 · verb</small>
+                <b>mitigate</b>
+              </div>
+            </div>
+            <div className="fc bk">to make something less severe — “mitigate the effects of congestion”</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (index === 4) {
+    return (
+      <div className="fx" aria-hidden="true">
+        <div className="fx-gram">
+          <span className="sw"><span>The</span><span>Ø</span></span> children in rural areas{" "}
+          <span className="sw"><span>needs</span><span>need</span></span> better schools.
+        </div>
+      </div>
+    );
+  }
+  if (index === 5) {
+    return (
+      <div className="fx" aria-hidden="true">
+        <div className="fx-chat">
+          <div className="u">Why is my Task 2 stuck at 6.5?</div>
+          <div className="ty"><i /><i /><i /></div>
+          <div className="b">Your position drifts in paragraph two. Restate it in the topic sentence.</div>
+        </div>
+      </div>
+    );
+  }
+  return null;
 }
 
 /* Items with `kind`/`date` render as news cards (blog "News & updates"
@@ -129,6 +215,7 @@ export function FeatureGridSection({ props }: { props: FeatureGridProps }) {
                 color: "#fff",
               }}
             >
+              <FeatureFx index={i} />
               <div
                 className="ic"
                 style={{ background: "rgba(255,255,255,.14)", color: "var(--leaf-300)" }}

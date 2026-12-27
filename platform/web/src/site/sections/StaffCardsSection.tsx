@@ -1,5 +1,6 @@
 import { Head, Section } from "./shared";
 import { Icon } from "./Icon";
+import { ImageSlot } from "./ImageSlot";
 
 interface Staff {
   name: string;
@@ -21,6 +22,7 @@ interface StaffCardsProps {
   anchor_id?: string;
   cta?: { label: string; href: string; icon?: string };
   staff: Staff[];
+  limit?: number;
 }
 
 export function StaffCardsSection({ props }: { props: StaffCardsProps }) {
@@ -32,27 +34,25 @@ export function StaffCardsSection({ props }: { props: StaffCardsProps }) {
     anchor_id = "faculty",
     cta,
     staff,
+  limit,
   } = props;
+  const leadStaff = (staff ?? []).filter((member) => member.lead);
+  const restStaff = (staff ?? []).filter((member) => !member.lead);
+  const visibleStaff = leadStaff.concat(restStaff.slice(0, limit ?? restStaff.length));
+
   return (
     <Section id={anchor_id}>
       <Head eyebrow={eyebrow} heading={heading} lead={lead} mid={mid} />
       <div className="facgrid rv">
-        {staff.map((s, i) => (
+        {visibleStaff.map((s, i) => (
           <article key={i} className={`facc${s.lead ? " lead" : ""}`}>
             <div className="pic">
-              {s.photo_url ? (
-                <img
-                  src={s.photo_url}
-                  alt={`Photograph of ${s.name}`}
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                  }}
-                />
-              ) : null}
+              <ImageSlot
+                shape="rect"
+                src={s.photo_url || undefined}
+                alt={`Photograph of ${s.name}`}
+                placeholder={`Photograph of ${s.name}`}
+              />
               {s.years && <div className="yrs">{s.years} years</div>}
             </div>
             <div className="bd">
@@ -67,17 +67,13 @@ export function StaffCardsSection({ props }: { props: StaffCardsProps }) {
               )}
               {s.langs && (
                 <div className="lg">
-                  <i>
-                    <Icon name="language" />
-                  </i>
+                  <Icon name="language" size={11} />
                   <span>{s.langs}</span>
                 </div>
               )}
               {s.from && (
                 <div className="lg">
-                  <i>
-                    <Icon name="location-dot" />
-                  </i>
+                  <Icon name="location-dot" size={11} />
                   <span>{s.from}</span>
                 </div>
               )}

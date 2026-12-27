@@ -61,15 +61,11 @@ export function HeroSection({ props }: { props: HeroProps }) {
         <div style={{ position: "relative" }}>
           <div className="viz">
             <div className="floaty f1">
-              <i className="ic-leaf">
-                <Icon name="arrow-trend-up" size={12} />
-              </i>
+              <Icon name="arrow-trend-up" size={12} className="ic-leaf" />
               Band 6.0 → 7.5 in 11 weeks
             </div>
             <div className="floaty f2">
-              <i className="ic-amb">
-                <Icon name="fire" size={12} />
-              </i>
+              <Icon name="fire" size={12} className="ic-amb" />
               34-day study streak
             </div>
             <div className="viz-hd">
