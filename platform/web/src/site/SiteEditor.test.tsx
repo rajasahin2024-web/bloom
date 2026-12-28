@@ -118,6 +118,59 @@ describe("SiteEditor", () => {
 
 
 
+  it("edits deeply nested IELTS exam visual content", async () => {
+    const onSave = vi.fn();
+    const animatedHero: SiteSection = {
+      id: "ielts-hero",
+      label: "Animated page hero",
+      type: "animated_hero",
+      enabled: true,
+      animation: null,
+      props: {
+        fx: "exams",
+        exam_stage: {
+          timer_label: "Reading · Passage 3",
+          exams: [
+            {
+              name: "IELTS",
+              value: "7.5",
+              progress: 0.83,
+              scale: "Band 0–9 · in half bands",
+              cefr: "C1",
+              cefr_label: "Advanced",
+              skills: [{ name: "Listening", score: "8.0", percent: 89 }],
+            },
+          ],
+        },
+      },
+    };
+    render(
+      <SiteEditor
+        section={animatedHero}
+        token="tok"
+        onSave={onSave}
+        onClose={vi.fn()}
+      />,
+    );
+
+    fireEvent.change(screen.getByDisplayValue("Reading · Passage 3"), {
+      target: { value: "Edited timer" },
+    });
+    fireEvent.change(screen.getByDisplayValue("8.0"), {
+      target: { value: "9.5" },
+    });
+    fireEvent.click(screen.getAllByText("Save changes")[0]);
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    const saved = onSave.mock.calls[0][0] as SiteSection;
+    const stage = saved.props.exam_stage as {
+      timer_label: string;
+      exams: { skills: { score: string }[] }[];
+    };
+    expect(stage.timer_label).toBe("Edited timer");
+    expect(stage.exams[0].skills[0].score).toBe("9.5");
+  });
+
   it("normalizes legacy positional table rows and edits nested cell text", async () => {
     const onSave = vi.fn();
     const tableSection: SiteSection = {

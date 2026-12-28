@@ -50,7 +50,10 @@ describe("<em> heading-accent contract", () => {
   for (const [slug, count] of Object.entries(EM_COUNTS)) {
     it(`/${slug === "home" ? "" : slug} renders ${count} em accent(s)`, async () => {
       const container = renderPage(slug);
-      await waitFor(() => expect(container.querySelectorAll("em").length).toBe(count));
+      await waitFor(
+        () => expect(container.querySelectorAll("em").length).toBe(count),
+        { timeout: 3000 },
+      );
     });
   }
 

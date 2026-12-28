@@ -17,6 +17,8 @@ interface FeatureItem {
   rows?: { label?: string; value?: string }[];
   /** "Where it is won" tip box inside a skillcard body. */
   tip?: string;
+  /** Editable label above the tip box. */
+  tip_label?: string;
 }
 
 interface FeatureGridProps {
@@ -154,7 +156,7 @@ export function FeatureGridSection({ props }: { props: FeatureGridProps }) {
                 ))}
                 {f.tip && (
                   <div className="tips">
-                    <b>Where it is won</b>
+                    <b>{f.tip_label ?? "Where it is won"}</b>
                     {f.tip}
                   </div>
                 )}

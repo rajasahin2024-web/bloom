@@ -4,6 +4,29 @@ import { prototypeContent } from "@/site/prototypeContent";
 
 type Fx = "exams" | "courses" | "abroad" | "medical" | "blog" | "about" | "careers";
 type Btn = { label: string; href: string; icon?: string; style?: "white" | "line" };
+interface ExamSkill {
+  name: string;
+  score: string;
+  percent: number;
+}
+interface ExamSpec {
+  name: string;
+  value: string;
+  progress: number;
+  skills: ExamSkill[];
+  scale: string;
+  cefr: string;
+  cefr_label: string;
+}
+export interface ExamStageSpec {
+  exams?: ExamSpec[];
+  timer_label?: string;
+  timer_questions_label?: string;
+  answer_sheet_label?: string;
+  answer_count?: number;
+  cefr_label?: string;
+  cefr_levels?: string[];
+}
 export interface AnimatedHeroProps {
   tint?: string;
   eyebrow?: string;
@@ -14,6 +37,7 @@ export interface AnimatedHeroProps {
   fx?: Fx;
   stats?: { value: string; label: string; prefix?: string; suffix?: string }[];
   marquee?: string[];
+  exam_stage?: ExamStageSpec;
 }
 
 const TONES = [
@@ -167,41 +191,84 @@ function usePgxMotion(root: React.RefObject<HTMLElement | null>) {
   }, [root]);
 }
 
-function ExamsStage() {
-  const exams = [
-    { n: "IELTS", v: "7.5", p: 0.83, skills: [["Listening", "8.0", 89], ["Reading", "7.5", 83], ["Writing", "7.0", 78], ["Speaking", "7.0", 78]], scale: "Band 0–9 · in half bands", cefr: "C1" },
-    { n: "TOEFL", v: "102", p: 0.85, skills: [["Reading", "27", 90], ["Listening", "26", 87], ["Speaking", "24", 80], ["Writing", "25", 83]], scale: "Score 0–120 · four sections of 30", cefr: "C1" },
-    { n: "PTE", v: "79", p: 0.88, skills: [["Speaking", "82", 91], ["Writing", "78", 87], ["Reading", "76", 84], ["Listening", "80", 89]], scale: "Score 10–90 · computer-marked in 48h", cefr: "C1" },
-    { n: "OET", v: "B", p: 0.72, skills: [["Listening", "380", 76], ["Reading", "360", 72], ["Writing", "350", 70], ["Speaking", "390", 78]], scale: "Grade A–E · 350+ for UK registration", cefr: "B2" },
-    { n: "Duolingo", v: "135", p: 0.84, skills: [["Literacy", "140", 88], ["Comprehension", "135", 84], ["Conversation", "125", 78], ["Production", "120", 75]], scale: "Score 10–160 · results in 48h", cefr: "C1" },
-  ] as const;
+const DEFAULT_EXAM_STAGE: Required<ExamStageSpec> = {
+  exams: [
+    { name: "IELTS", value: "7.5", progress: 0.83, skills: [
+      { name: "Listening", score: "8.0", percent: 89 },
+      { name: "Reading", score: "7.5", percent: 83 },
+      { name: "Writing", score: "7.0", percent: 78 },
+      { name: "Speaking", score: "7.0", percent: 78 },
+    ], scale: "Band 0–9 · in half bands", cefr: "C1", cefr_label: "Advanced" },
+    { name: "TOEFL", value: "102", progress: 0.85, skills: [
+      { name: "Reading", score: "27", percent: 90 },
+      { name: "Listening", score: "26", percent: 87 },
+      { name: "Speaking", score: "24", percent: 80 },
+      { name: "Writing", score: "25", percent: 83 },
+    ], scale: "Score 0–120 · four sections of 30", cefr: "C1", cefr_label: "Advanced" },
+    { name: "PTE", value: "79", progress: 0.88, skills: [
+      { name: "Speaking", score: "82", percent: 91 },
+      { name: "Writing", score: "78", percent: 87 },
+      { name: "Reading", score: "76", percent: 84 },
+      { name: "Listening", score: "80", percent: 89 },
+    ], scale: "Score 10–90 · computer-marked in 48h", cefr: "C1", cefr_label: "Advanced" },
+    { name: "OET", value: "B", progress: 0.72, skills: [
+      { name: "Listening", score: "380", percent: 76 },
+      { name: "Reading", score: "360", percent: 72 },
+      { name: "Writing", score: "350", percent: 70 },
+      { name: "Speaking", score: "390", percent: 78 },
+    ], scale: "Grade A–E · 350+ for UK registration", cefr: "B2", cefr_label: "Upper-intermediate" },
+    { name: "Duolingo", value: "135", progress: 0.84, skills: [
+      { name: "Literacy", score: "140", percent: 88 },
+      { name: "Comprehension", score: "135", percent: 84 },
+      { name: "Conversation", score: "125", percent: 78 },
+      { name: "Production", score: "120", percent: 75 },
+    ], scale: "Score 10–160 · results in 48h", cefr: "C1", cefr_label: "Advanced" },
+  ],
+  timer_label: "Reading · Passage 3",
+  timer_questions_label: "Questions 27–40",
+  answer_sheet_label: "Answer sheet",
+  answer_count: 8,
+  cefr_label: "CEFR level",
+  cefr_levels: ["A1", "A2", "B1", "B2", "C1", "C2"],
+};
+
+function ExamsStage({ spec }: { spec?: ExamStageSpec }) {
+  const exams = spec?.exams?.length ? spec.exams : DEFAULT_EXAM_STAGE.exams;
+  const timerLabel = spec?.timer_label ?? DEFAULT_EXAM_STAGE.timer_label;
+  const timerQuestionsLabel = spec?.timer_questions_label ?? DEFAULT_EXAM_STAGE.timer_questions_label;
+  const answerSheetLabel = spec?.answer_sheet_label ?? DEFAULT_EXAM_STAGE.answer_sheet_label;
+  const answerCount = Math.max(1, Math.round(spec?.answer_count ?? DEFAULT_EXAM_STAGE.answer_count));
+  const cefrLabel = spec?.cefr_label ?? DEFAULT_EXAM_STAGE.cefr_label;
+  const cefrLevels = spec?.cefr_levels?.length ? spec.cefr_levels : DEFAULT_EXAM_STAGE.cefr_levels;
   const [index, setIndex] = useState(0);
   const [seconds, setSeconds] = useState(3600);
   const [answered, setAnswered] = useState(0);
   useInterval(() => setIndex((i) => (i + 1) % exams.length), 3400);
   useInterval(() => setSeconds((s) => (s > 0 ? s - 7 : 3600)), 1000);
-  useInterval(() => setAnswered((n) => (n >= 8 ? 0 : n + 1)), 700);
-  const exam = exams[index];
+  useInterval(() => setAnswered((n) => (n >= answerCount ? 0 : n + 1)), 700);
+  const exam = exams[index % exams.length];
+  const progress = Math.max(0, Math.min(1, exam.progress));
+  const cefrIndex = cefrLevels.indexOf(exam.cefr);
+  const levelHeights = [18, 30, 42, 56, 70, 86];
   return (
     <>
       <div className="gx dk ex-gauge">
-        <div className="ex-tabs">{exams.map((item, i) => <span key={item.n} className={cx(i === index && "on")}>{item.n}</span>)}</div>
+        <div className="ex-tabs">{exams.map((item, i) => <span key={item.name} className={cx(i === index && "on")}>{item.name}</span>)}</div>
         <div className="ex-dial">
           <div className="ctr">
-            <svg viewBox="0 0 160 160"><defs><linearGradient id="exG" x1="0" x2="1"><stop offset="0" stopColor="#f0a13a" /><stop offset="1" stopColor="#7fba7c" /></linearGradient></defs><circle className="bg" cx="80" cy="80" r="70" /><circle className="fg" cx="80" cy="80" r="70" style={{ strokeDashoffset: 440 * (1 - exam.p) }} /></svg>
-            <b className="gx-swap">{exam.v}</b>
+            <svg viewBox="0 0 160 160"><defs><linearGradient id="exG" x1="0" x2="1"><stop offset="0" stopColor="#f0a13a" /><stop offset="1" stopColor="#7fba7c" /></linearGradient></defs><circle className="bg" cx="80" cy="80" r="70" /><circle className="fg" cx="80" cy="80" r="70" style={{ strokeDashoffset: 440 * (1 - progress) }} /></svg>
+            <b className="gx-swap">{exam.value}</b>
           </div>
-          <div className="ex-sk gx-swap">{exam.skills.map(([name, score, width]) => <div key={name}><div className="lb"><span>{name}</span><span style={{ fontFamily: "var(--mono)" }}>{score}</span></div><div className="gx-bar"><i style={{ width: `${width}%`, background: "linear-gradient(90deg,var(--leaf-500),var(--amber))" }} /></div></div>)}</div>
+          <div className="ex-sk gx-swap">{exam.skills.map((skill) => <div key={skill.name}><div className="lb"><span>{skill.name}</span><span style={{ fontFamily: "var(--mono)" }}>{skill.score}</span></div><div className="gx-bar"><i style={{ width: `${skill.percent}%`, background: "linear-gradient(90deg,var(--leaf-500),var(--amber))" }} /></div></div>)}</div>
         </div>
         <div className="ex-scale gx-swap">{exam.scale}</div>
       </div>
-      <div className="gx ex-timer"><div className="gx-k">Reading · Passage 3</div><div className="gx-big">{String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}</div><div style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 4 }}>Questions 27–40</div></div>
-      <div className="gx ex-sheet"><div className="gx-row"><div className="gx-k" style={{ flex: 1 }}>Answer sheet</div><span className="gx-pill">{Math.max(0, answered - 1)}/8</span></div><div className="ex-bub">{Array.from({ length: 8 }, (_, q) => <span key={q} style={{ display: "contents" }}><span>{q + 1}</span>{Array.from({ length: 4 }, (_, c) => <i key={c} className={cx(q < answered && c === (q * 2 + 1) % 4 && "f")} />)}</span>)}</div></div>
-      <div className="gx ex-cefr"><div className="gx-k">CEFR level</div><div className="gx-t">{exam.cefr} · {exam.cefr === "C1" ? "Advanced" : "Upper-intermediate"}</div><div className="ld">{[18, 30, 42, 56, 70, 86].map((height, i) => <i key={height} className={cx(i <= ["A1", "A2", "B1", "B2", "C1", "C2"].indexOf(exam.cefr) && "on")} style={{ height: `${height}%` }} />)}</div><div className="lbs"><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span><span>C2</span></div></div>
+      <div className="gx ex-timer"><div className="gx-k">{timerLabel}</div><div className="gx-big">{String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}</div><div style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 4 }}>{timerQuestionsLabel}</div></div>
+      <div className="gx ex-sheet"><div className="gx-row"><div className="gx-k" style={{ flex: 1 }}>{answerSheetLabel}</div><span className="gx-pill">{Math.max(0, answered - 1)}/{answerCount}</span></div><div className="ex-bub">{Array.from({ length: answerCount }, (_, q) => <span key={q} style={{ display: "contents" }}><span>{q + 1}</span>{Array.from({ length: 4 }, (_, c) => <i key={c} className={cx(q < answered && c === (q * 2 + 1) % 4 && "f")} />)}</span>)}</div></div>
+      <div className="gx ex-cefr"><div className="gx-k">{cefrLabel}</div><div className="gx-t">{exam.cefr} · {exam.cefr_label}</div><div className="ld">{cefrLevels.map((level, i) => <i key={level} className={cx(i <= cefrIndex && "on")} style={{ height: `${levelHeights[i] ?? levelHeights[levelHeights.length - 1]}%` }} />)}</div><div className="lbs">{cefrLevels.map((level) => <span key={level}>{level}</span>)}</div></div>
     </>
   );
 }
-
 function courseIcon(name: string) {
   const n = name.toLowerCase();
   return icon(/oet|medic/.test(n) ? "stethoscope" : /toefl/.test(n) ? "building-columns" : /pte/.test(n) ? "laptop" : /general|spoken/.test(n) ? "comments" : "seedling");
@@ -271,9 +338,9 @@ function GenericStage({ fx }: { fx: Fx }) {
   </>;
 }
 
-function Stage({ fx = "exams" }: { fx?: Fx }) {
+function Stage({ fx = "exams", examStage }: { fx?: Fx; examStage?: ExamStageSpec }) {
   if (fx === "courses") return <CoursesStage />;
-  if (fx === "exams") return <ExamsStage />;
+  if (fx === "exams") return <ExamsStage spec={examStage} />;
   return <GenericStage fx={fx} />;
 }
 
@@ -297,7 +364,7 @@ export function AnimatedHeroSection({ props }: { props: AnimatedHeroProps }) {
             </div>
             <div className="pgx-stats">{(props.stats ?? []).map((stat) => <div key={stat.label}><Count value={stat.value} prefix={stat.prefix} suffix={stat.suffix} /><span>{stat.label}</span></div>)}</div>
           </div>
-          <div className="pgx-stage" data-fx={props.fx} aria-hidden="true"><Stage fx={props.fx} /></div>
+          <div className="pgx-stage" data-fx={props.fx} aria-hidden="true"><Stage fx={props.fx} examStage={props.exam_stage} /></div>
         </div>
       </header>
       {(props.marquee ?? []).length > 0 && <div className="pgx-marq" aria-hidden="true"><div className="tr">{[...(props.marquee ?? []), ...(props.marquee ?? [])].map((item, i) => <span key={`${item}-${i}`}>{icon("seedling")}{item}</span>)}</div></div>}

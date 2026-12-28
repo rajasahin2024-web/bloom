@@ -526,6 +526,36 @@ _INTERACTIVE_OPTIONAL_LISTS: dict[str, dict[str, Any]] = {
     },
 }
 
+
+_EXAM_STAGE_EXAM_SPEC = {
+    "name": _ANY,
+    "value": _ANY,
+    "progress": _ANY,
+    "skills": [{"name": _ANY, "score": _ANY, "percent": _ANY}],
+    "scale": _ANY,
+    "cefr": _ANY,
+    "cefr_label": _ANY,
+}
+
+
+def _validate_exam_stage(props: dict[str, Any], sid: str, errors: list[str]) -> None:
+    """Validate the editable /ielts hero visual when CMS content supplies it.
+
+    The whole group is optional for backwards compatibility, but once present
+    its iterated nested lists must be structurally safe for the animation.
+    """
+    if "exam_stage" not in props:
+        return
+    stage = props["exam_stage"]
+    path = f"section '{sid}'.props.exam_stage"
+    if not isinstance(stage, dict):
+        errors.append(f"{path}: expected an object")
+        return
+    if "exams" in stage:
+        _check_shape([_EXAM_STAGE_EXAM_SPEC], stage["exams"], f"{path}.exams", errors)
+    if "cefr_levels" in stage:
+        _check_shape([_ANY], stage["cefr_levels"], f"{path}.cefr_levels", errors)
+
 _ANIMATION_TYPES = ("fade", "slide", "none", "marquee-ltr")
 
 _REQUIRED_SECTION_KEYS = ("id", "label", "type", "enabled", "props")
@@ -596,6 +626,8 @@ def validate_section(section: dict[str, Any]) -> list[str]:
     for key, list_spec in _INTERACTIVE_OPTIONAL_LISTS.get(stype, {}).items():
         if key in props:
             _check_shape(list_spec, props[key], f"section '{sid}'.props.{key}", errors)
+    if stype == "animated_hero":
+        _validate_exam_stage(props, str(sid), errors)
     _validate_animation(section, errors)
     return errors
 

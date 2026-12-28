@@ -830,6 +830,7 @@ def test_ielts_partial_seed_row_backfills_missing_sections(db_session: object) -
     seed = json.loads(seed_path.read_text(encoding="utf-8"))
     first = json.loads(json.dumps(seed["sections"][0]))
     first["props"]["heading"] = "Admin edited IELTS hero"
+    first["props"].pop("exam_stage", None)
     row = CmsPage(
         slug="ielts",
         title=seed["title"],
@@ -849,6 +850,8 @@ def test_ielts_partial_seed_row_backfills_missing_sections(db_session: object) -
         section["id"] for section in seed["sections"]
     ]
     assert row.sections[0]["props"]["heading"] == "Admin edited IELTS hero"
+    assert row.sections[0]["props"]["exam_stage"]["exams"][0]["name"] == "IELTS"
+    assert row.sections[0]["props"]["exam_stage"]["timer_label"] == "Reading · Passage 3"
 
 
 @requires_infra
@@ -866,6 +869,9 @@ def test_ielts_legacy_contact_values_upgrade_without_overwriting_admin_edits(
         "Prestige Tech Park, Marathahalli, Bengaluru 560103, India"
     )
     by_id["sec_exam_table"]["props"].pop("anchor_id", None)
+    by_id["sec_difference"]["props"]["side"].pop("wrong_label", None)
+    for feature in by_id["sec_skills"]["props"]["features"]:
+        feature.pop("tip_label", None)
     row = CmsPage(
         slug="ielts",
         title=seed["title"],
@@ -886,6 +892,8 @@ def test_ielts_legacy_contact_values_upgrade_without_overwriting_admin_edits(
     assert contact["phone"] == "+91 240 471 8226"
     assert contact["address"].startswith("8th Floor, 7 Hills")
     assert merged["sec_exam_table"]["props"]["anchor_id"] == "ielts"
+    assert merged["sec_difference"]["props"]["side"]["wrong_label"] == "What you wrote"
+    assert merged["sec_skills"]["props"]["features"][0]["tip_label"] == "Where it is won"
 
 
 @requires_infra

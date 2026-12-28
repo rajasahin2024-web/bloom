@@ -50,6 +50,173 @@
           }
         ],
         "fx": "exams",
+        "exam_stage": {
+          "exams": [
+            {
+              "name": "IELTS",
+              "value": "7.5",
+              "progress": 0.83,
+              "skills": [
+                {
+                  "name": "Listening",
+                  "score": "8.0",
+                  "percent": 89
+                },
+                {
+                  "name": "Reading",
+                  "score": "7.5",
+                  "percent": 83
+                },
+                {
+                  "name": "Writing",
+                  "score": "7.0",
+                  "percent": 78
+                },
+                {
+                  "name": "Speaking",
+                  "score": "7.0",
+                  "percent": 78
+                }
+              ],
+              "scale": "Band 0–9 · in half bands",
+              "cefr": "C1",
+              "cefr_label": "Advanced"
+            },
+            {
+              "name": "TOEFL",
+              "value": "102",
+              "progress": 0.85,
+              "skills": [
+                {
+                  "name": "Reading",
+                  "score": "27",
+                  "percent": 90
+                },
+                {
+                  "name": "Listening",
+                  "score": "26",
+                  "percent": 87
+                },
+                {
+                  "name": "Speaking",
+                  "score": "24",
+                  "percent": 80
+                },
+                {
+                  "name": "Writing",
+                  "score": "25",
+                  "percent": 83
+                }
+              ],
+              "scale": "Score 0–120 · four sections of 30",
+              "cefr": "C1",
+              "cefr_label": "Advanced"
+            },
+            {
+              "name": "PTE",
+              "value": "79",
+              "progress": 0.88,
+              "skills": [
+                {
+                  "name": "Speaking",
+                  "score": "82",
+                  "percent": 91
+                },
+                {
+                  "name": "Writing",
+                  "score": "78",
+                  "percent": 87
+                },
+                {
+                  "name": "Reading",
+                  "score": "76",
+                  "percent": 84
+                },
+                {
+                  "name": "Listening",
+                  "score": "80",
+                  "percent": 89
+                }
+              ],
+              "scale": "Score 10–90 · computer-marked in 48h",
+              "cefr": "C1",
+              "cefr_label": "Advanced"
+            },
+            {
+              "name": "OET",
+              "value": "B",
+              "progress": 0.72,
+              "skills": [
+                {
+                  "name": "Listening",
+                  "score": "380",
+                  "percent": 76
+                },
+                {
+                  "name": "Reading",
+                  "score": "360",
+                  "percent": 72
+                },
+                {
+                  "name": "Writing",
+                  "score": "350",
+                  "percent": 70
+                },
+                {
+                  "name": "Speaking",
+                  "score": "390",
+                  "percent": 78
+                }
+              ],
+              "scale": "Grade A–E · 350+ for UK registration",
+              "cefr": "B2",
+              "cefr_label": "Upper-intermediate"
+            },
+            {
+              "name": "Duolingo",
+              "value": "135",
+              "progress": 0.84,
+              "skills": [
+                {
+                  "name": "Literacy",
+                  "score": "140",
+                  "percent": 88
+                },
+                {
+                  "name": "Comprehension",
+                  "score": "135",
+                  "percent": 84
+                },
+                {
+                  "name": "Conversation",
+                  "score": "125",
+                  "percent": 78
+                },
+                {
+                  "name": "Production",
+                  "score": "120",
+                  "percent": 75
+                }
+              ],
+              "scale": "Score 10–160 · results in 48h",
+              "cefr": "C1",
+              "cefr_label": "Advanced"
+            }
+          ],
+          "timer_label": "Reading · Passage 3",
+          "timer_questions_label": "Questions 27–40",
+          "answer_sheet_label": "Answer sheet",
+          "answer_count": 8,
+          "cefr_label": "CEFR level",
+          "cefr_levels": [
+            "A1",
+            "A2",
+            "B1",
+            "B2",
+            "C1",
+            "C2"
+          ]
+        },
         "marquee": [
           "IELTS Academic",
           "IELTS General Training",
@@ -313,7 +480,8 @@
                 "value": "Form and note completion, multiple choice, matching, maps and plans, sentence completion"
               }
             ],
-            "tip": "Predict the word type in each gap during the preview. Speakers correct themselves — the answer is almost always the second thing they say."
+            "tip": "Predict the word type in each gap during the preview. Speakers correct themselves — the answer is almost always the second thing they say.",
+            "tip_label": "Where it is won"
           },
           {
             "icon": "book-open",
@@ -343,7 +511,8 @@
                 "value": "True/False/Not Given, Yes/No/Not Given, matching headings, matching information, multiple choice, summary and sentence completion"
               }
             ],
-            "tip": "Locate, do not read. Skim each paragraph for its single main idea first, then hunt the one keyword in the question that cannot be paraphrased."
+            "tip": "Locate, do not read. Skim each paragraph for its single main idea first, then hunt the one keyword in the question that cannot be paraphrased.",
+            "tip_label": "Where it is won"
           },
           {
             "icon": "pen-nib",
@@ -369,7 +538,8 @@
                 "value": "Opinion, discussion, advantages/disadvantages, problem/solution, two-part"
               }
             ],
-            "tip": "Identify the question type before writing — each one needs a different structure. Task 1 without a clear overview paragraph cannot pass Band 5 for Task Achievement."
+            "tip": "Identify the question type before writing — each one needs a different structure. Task 1 without a clear overview paragraph cannot pass Band 5 for Task Achievement.",
+            "tip_label": "Where it is won"
           },
           {
             "icon": "microphone",
@@ -399,7 +569,8 @@
                 "value": "Yes, always"
               }
             ],
-            "tip": "Answer, reason, example — every time. Pronunciation is a full quarter of the mark and the criterion candidates prepare for least; sentence stress matters more than individual sounds."
+            "tip": "Answer, reason, example — every time. Pronunciation is a full quarter of the mark and the criterion candidates prepare for least; sentence stress matters more than individual sounds.",
+            "tip_label": "Where it is won"
           }
         ],
         "pad_top": 26,
@@ -789,7 +960,10 @@
               "pct": 66,
               "tone": "coral"
             }
-          ]
+          ],
+          "wrong_label": "What you wrote",
+          "why_label": "Why:",
+          "bands_label": "Your bands"
         },
         "pad_top": 38
       }

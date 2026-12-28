@@ -126,6 +126,64 @@ def test_validate_interactive_sections_validate_edited_list_shapes() -> None:
     assert any("rotatingPhrases: expected a list" in e for e in errors)
 
 
+def test_validate_animated_hero_exam_stage_shape() -> None:
+    valid = [
+        {
+            "id": "ielts-hero",
+            "label": "Animated page hero",
+            "type": "animated_hero",
+            "enabled": True,
+            "props": {
+                "tint": "#3899d4",
+                "eyebrow": "The exams",
+                "heading": "Every exam",
+                "lead": "Lead",
+                "primary_btn": {
+                    "label": "Start",
+                    "href": "/start",
+                    "icon": "seedling",
+                    "style": "white",
+                },
+                "secondary_btn": {
+                    "label": "More",
+                    "href": "/more",
+                    "icon": "book-open",
+                    "style": "line",
+                },
+                "stats": [{"value": "5", "label": "exams", "prefix": "", "suffix": ""}],
+                "fx": "exams",
+                "marquee": ["IELTS Academic"],
+                "exam_stage": {
+                    "cefr_levels": ["A1", "A2"],
+                    "exams": [
+                        {
+                            "name": "IELTS",
+                            "value": "7.5",
+                            "progress": 0.83,
+                            "skills": [
+                                {"name": "Listening", "score": "8.0", "percent": 89}
+                            ],
+                            "scale": "Band 0–9",
+                            "cefr": "C1",
+                            "cefr_label": "Advanced",
+                        }
+                    ],
+                }
+            },
+        }
+    ]
+    assert section_schemas.validate_sections(valid) == []
+
+    invalid = json.loads(json.dumps(valid))
+    invalid[0]["props"]["exam_stage"] = {
+        "cefr_levels": "not-a-list",
+        "exams": [{"name": "IELTS"}],
+    }
+    errors = section_schemas.validate_sections(invalid)
+    assert any("exam_stage.exams[0]" in e and "skills" in e for e in errors)
+    assert any("exam_stage.cefr_levels: expected a list" in e for e in errors)
+
+
 def test_validate_sections_rejects_unknown_type() -> None:
     sections = [
         {

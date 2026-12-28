@@ -46,6 +46,27 @@ describe("/home seed render", () => {
 });
 
 describe("/ielts seed render", () => {
+  it("animated hero visual content is seeded and data-driven", () => {
+    const custom = JSON.parse(JSON.stringify(ieltsSeed)) as typeof ieltsSeed;
+    const hero = custom.sections.find((s: SiteSection) => s.id === "sec_animated_hero");
+    expect(hero).toBeTruthy();
+    hero!.props.exam_stage.exams[0].name = "IELTS Custom";
+    hero!.props.exam_stage.exams[0].skills[0].score = "9.9";
+    hero!.props.exam_stage.timer_label = "Custom timer label";
+    hero!.props.exam_stage.answer_sheet_label = "Custom answers";
+    hero!.props.exam_stage.cefr_label = "Custom CEFR";
+
+    const { container, text } = page(custom);
+    expect(container.querySelectorAll(".ex-tabs span")).toHaveLength(5);
+    expect(container.querySelector(".ex-tabs span")?.textContent).toBe("IELTS Custom");
+    expect(container.querySelector(".ex-sk span")?.textContent).toBe("Listening");
+    expect(text).toContain("9.9");
+    expect(text).toContain("Custom timer label");
+    expect(text).toContain("Custom answers");
+    expect(text).toContain("Custom CEFR");
+    expect(container.querySelector(".ex-cefr .gx-t")?.textContent).toContain("C1 · Advanced");
+  });
+
   it("exam-format data table", () => {
     const { container, text } = page(ieltsSeed);
     expect(container.querySelectorAll("table.tbl tbody tr").length).toBeGreaterThanOrEqual(4);
