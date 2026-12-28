@@ -52,12 +52,16 @@ const cx = (...v: Array<string | false | undefined>) => v.filter(Boolean).join("
 const icon = (n = "seedling") => <i className={`fa-solid fa-${n}`} aria-hidden="true" />;
 
 function useInterval(fn: () => void, ms: number) {
+  const callback = useRef(fn);
+  useEffect(() => {
+    callback.current = fn;
+  }, [fn]);
   useEffect(() => {
     const id = window.setInterval(() => {
-      if (document.visibilityState === "visible") fn();
+      if (document.visibilityState === "visible") callback.current();
     }, ms);
     return () => window.clearInterval(id);
-  }, [fn, ms]);
+  }, [ms]);
 }
 
 function Count({ value, prefix = "", suffix = "" }: { value: string; prefix?: string; suffix?: string }) {
@@ -241,31 +245,71 @@ function ExamsStage({ spec }: { spec?: ExamStageSpec }) {
   const cefrLabel = spec?.cefr_label ?? DEFAULT_EXAM_STAGE.cefr_label;
   const cefrLevels = spec?.cefr_levels?.length ? spec.cefr_levels : DEFAULT_EXAM_STAGE.cefr_levels;
   const [index, setIndex] = useState(0);
+  const [shownIndex, setShownIndex] = useState<number | null>(null);
+  const [swapping, setSwapping] = useState(false);
+  const [barsVisible, setBarsVisible] = useState(false);
   const [seconds, setSeconds] = useState(3600);
-  const [answered, setAnswered] = useState(0);
+  const [answers, setAnswers] = useState<{ q: number; ok: number; picks: number[] }>({ q: 0, ok: 0, picks: [] });
+  useEffect(() => {
+    const id = window.setTimeout(() => setShownIndex(0), 600);
+    return () => window.clearTimeout(id);
+  }, []);
+  useEffect(() => {
+    if (shownIndex === null || index === shownIndex) return;
+    setSwapping(true);
+    const id = window.setTimeout(() => {
+      setShownIndex(index);
+      setSwapping(false);
+    }, 330);
+    return () => window.clearTimeout(id);
+  }, [index, shownIndex]);
+  useEffect(() => {
+    if (shownIndex === null) {
+      setBarsVisible(false);
+      return;
+    }
+    setBarsVisible(false);
+    const id = window.setTimeout(() => setBarsVisible(true), 420);
+    return () => window.clearTimeout(id);
+  }, [shownIndex]);
+  useEffect(() => {
+    setAnswers({ q: 0, ok: 0, picks: [] });
+  }, [answerCount]);
   useInterval(() => setIndex((i) => (i + 1) % exams.length), 3400);
   useInterval(() => setSeconds((s) => (s > 0 ? s - 7 : 3600)), 1000);
-  useInterval(() => setAnswered((n) => (n >= answerCount ? 0 : n + 1)), 700);
-  const exam = exams[index % exams.length];
-  const progress = Math.max(0, Math.min(1, exam.progress));
-  const cefrIndex = cefrLevels.indexOf(exam.cefr);
+  useInterval(() => {
+    setAnswers((current) => {
+      if (current.q >= answerCount) return { q: 0, ok: 0, picks: [] };
+      const pick = Math.floor(Math.random() * 4);
+      return {
+        q: current.q + 1,
+        ok: current.ok + (Math.random() > 0.15 ? 1 : 0),
+        picks: [...current.picks, pick],
+      };
+    });
+  }, 700);
+  const activeIndex = index % exams.length;
+  const exam = shownIndex === null ? null : exams[shownIndex % exams.length];
+  const initialExam = exams[0];
+  const progress = exam ? Math.max(0, Math.min(1, exam.progress)) : 0;
+  const cefrIndex = exam ? cefrLevels.indexOf(exam.cefr) : -1;
   const levelHeights = [18, 30, 42, 56, 70, 86];
   return (
     <>
       <div className="gx dk ex-gauge">
-        <div className="ex-tabs">{exams.map((item, i) => <span key={item.name} className={cx(i === index && "on")}>{item.name}</span>)}</div>
+        <div className="ex-tabs">{exams.map((item, i) => <span key={item.name} className={cx(i === activeIndex && "on")}>{item.name}</span>)}</div>
         <div className="ex-dial">
           <div className="ctr">
             <svg viewBox="0 0 160 160"><defs><linearGradient id="exG" x1="0" x2="1"><stop offset="0" stopColor="#f0a13a" /><stop offset="1" stopColor="#7fba7c" /></linearGradient></defs><circle className="bg" cx="80" cy="80" r="70" /><circle className="fg" cx="80" cy="80" r="70" style={{ strokeDashoffset: 440 * (1 - progress) }} /></svg>
-            <b className="gx-swap">{exam.value}</b>
+            <b className={cx("gx-swap", swapping && "out")}>{exam?.value ?? "—"}</b>
           </div>
-          <div className="ex-sk gx-swap">{exam.skills.map((skill) => <div key={skill.name}><div className="lb"><span>{skill.name}</span><span style={{ fontFamily: "var(--mono)" }}>{skill.score}</span></div><div className="gx-bar"><i style={{ width: `${skill.percent}%`, background: "linear-gradient(90deg,var(--leaf-500),var(--amber))" }} /></div></div>)}</div>
+          <div className={cx("ex-sk gx-swap", swapping && "out")}>{exam?.skills.map((skill) => <div key={skill.name}><div className="lb"><span>{skill.name}</span><span style={{ fontFamily: "var(--mono)" }}>{skill.score}</span></div><div className="gx-bar"><i style={{ width: `${barsVisible ? skill.percent : 0}%`, background: "linear-gradient(90deg,var(--leaf-500),var(--amber))" }} /></div></div>)}</div>
         </div>
-        <div className="ex-scale gx-swap">{exam.scale}</div>
+        <div className={cx("ex-scale gx-swap", swapping && "out")}>{exam?.scale}</div>
       </div>
       <div className="gx ex-timer"><div className="gx-k">{timerLabel}</div><div className="gx-big">{String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")}</div><div style={{ fontSize: 11, color: "var(--ink-3)", marginTop: 4 }}>{timerQuestionsLabel}</div></div>
-      <div className="gx ex-sheet"><div className="gx-row"><div className="gx-k" style={{ flex: 1 }}>{answerSheetLabel}</div><span className="gx-pill">{Math.max(0, answered - 1)}/{answerCount}</span></div><div className="ex-bub">{Array.from({ length: answerCount }, (_, q) => <span key={q} style={{ display: "contents" }}><span>{q + 1}</span>{Array.from({ length: 4 }, (_, c) => <i key={c} className={cx(q < answered && c === (q * 2 + 1) % 4 && "f")} />)}</span>)}</div></div>
-      <div className="gx ex-cefr"><div className="gx-k">{cefrLabel}</div><div className="gx-t">{exam.cefr} · {exam.cefr_label}</div><div className="ld">{cefrLevels.map((level, i) => <i key={level} className={cx(i <= cefrIndex && "on")} style={{ height: `${levelHeights[i] ?? levelHeights[levelHeights.length - 1]}%` }} />)}</div><div className="lbs">{cefrLevels.map((level) => <span key={level}>{level}</span>)}</div></div>
+      <div className="gx ex-sheet"><div className="gx-row"><div className="gx-k" style={{ flex: 1 }}>{answerSheetLabel}</div><span className="gx-pill">{answers.ok}/{answerCount}</span></div><div className="ex-bub">{Array.from({ length: answerCount }, (_, q) => <span key={q} style={{ display: "contents" }}><span>{q + 1}</span>{Array.from({ length: 4 }, (_, c) => <i key={c} className={cx(q < answers.q && c === answers.picks[q] && "f")} />)}</span>)}</div></div>
+      <div className="gx ex-cefr"><div className="gx-k">{cefrLabel}</div><div className="gx-t">{(exam ?? initialExam).cefr} · {(exam ?? initialExam).cefr_label}</div><div className="ld">{cefrLevels.map((level, i) => <i key={level} className={cx(i <= cefrIndex && "on")} style={{ height: `${levelHeights[i] ?? levelHeights[levelHeights.length - 1]}%` }} />)}</div><div className="lbs">{cefrLevels.map((level) => <span key={level}>{level}</span>)}</div></div>
     </>
   );
 }

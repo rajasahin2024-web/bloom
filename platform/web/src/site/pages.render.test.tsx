@@ -3,8 +3,8 @@
  * section registry and assert the prototype blocks are all produced.
  * Catches prop-shape drift between seeds and components.
  */
-import { describe, expect, it } from "vitest";
-import { render } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, render } from "@testing-library/react";
 import { createElement } from "react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -17,6 +17,11 @@ const ieltsSeed = JSON.parse(readFileSync(resolve(SEED_DIR, "ielts_sections.json
 const platformSeed = JSON.parse(
   readFileSync(resolve(SEED_DIR, "platform_sections.json"), "utf-8"),
 );
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 function page(seed: { sections: SiteSection[] }) {
   const { container } = render(
@@ -47,6 +52,7 @@ describe("/home seed render", () => {
 
 describe("/ielts seed render", () => {
   it("animated hero visual content is seeded and data-driven", () => {
+    vi.useFakeTimers();
     const custom = JSON.parse(JSON.stringify(ieltsSeed)) as typeof ieltsSeed;
     const hero = custom.sections.find((s: SiteSection) => s.id === "sec_animated_hero");
     expect(hero).toBeTruthy();
@@ -56,7 +62,17 @@ describe("/ielts seed render", () => {
     hero!.props.exam_stage.answer_sheet_label = "Custom answers";
     hero!.props.exam_stage.cefr_label = "Custom CEFR";
 
-    const { container, text } = page(custom);
+    const heroSeed = custom.sections.find((s: SiteSection) => s.id === "sec_animated_hero");
+    const C = SECTION_REGISTRY[heroSeed!.type];
+    const { container } = render(
+      createElement(C, { props: heroSeed!.props, animation: heroSeed!.animation }),
+    );
+    for (let i = 0; i < 6; i += 1) {
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+    }
+    const text = container.textContent ?? "";
     expect(container.querySelectorAll(".ex-tabs span")).toHaveLength(5);
     expect(container.querySelector(".ex-tabs span")?.textContent).toBe("IELTS Custom");
     expect(container.querySelector(".ex-sk span")?.textContent).toBe("Listening");
@@ -65,6 +81,27 @@ describe("/ielts seed render", () => {
     expect(text).toContain("Custom answers");
     expect(text).toContain("Custom CEFR");
     expect(container.querySelector(".ex-cefr .gx-t")?.textContent).toContain("C1 · Advanced");
+  });
+
+  it("keeps exam rotation and countdown running while the answer sheet re-renders", () => {
+    vi.useFakeTimers();
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const heroSeed = ieltsSeed.sections.find((s: SiteSection) => s.id === "sec_animated_hero");
+    expect(heroSeed).toBeTruthy();
+    const C = SECTION_REGISTRY[heroSeed!.type];
+    const { container } = render(
+      createElement(C, { props: heroSeed!.props, animation: heroSeed!.animation }),
+    );
+
+    for (let i = 0; i < 40; i += 1) {
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+    }
+
+    expect(container.querySelector(".ex-tabs span.on")?.textContent).toBe("TOEFL");
+    expect(container.querySelector(".ex-timer .gx-big")?.textContent).toBe("59:32");
+    expect(container.querySelector(".ex-sheet .gx-pill")?.textContent).toBe("5/8");
   });
 
   it("exam-format data table", () => {
