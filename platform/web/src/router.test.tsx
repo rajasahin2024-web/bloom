@@ -115,7 +115,7 @@ describe("editable IELTS static-routing ownership", () => {
     expect(viteConfig).not.toMatch(/"ielts",\s*\n\s*"platform"/);
     expect(nginxConfig).toContain("location ~ ^/ielts/?$");
     expect(nginxConfig).toContain("location = /ielts.html");
-    expect(nginxConfig).toContain("return 308 /ielts;");
+    expect(nginxConfig).toContain("return 308 https://$host/ielts$is_args$args;");
     expect(nginxConfig).not.toContain("^/(ielts|platform|");
   });
 });
